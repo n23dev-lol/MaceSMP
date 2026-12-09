@@ -1,0 +1,31 @@
+name: MaceSMP
+version: '${project.version}'
+main: com.macesmp.plugin.MaceSMPPlugin
+api-version: '1.21'
+author: MaceSMP
+description: Mace SMP with 7 abilities, tiers and +5 ultimates.
+commands:
+  macesmp:
+    description: MaceSMP main command.
+    usage: /macesmp <gui|help|setability|settier|give|reload>
+    aliases: [mace]
+  trust:
+    description: Manage your trusted players.
+    usage: /trust <add|remove|list> [player]
+  untrust:
+    description: Remove a trusted player.
+    usage: /untrust <player>
+  cooldown:
+    description: Show your ability cooldowns.
+    usage: /cooldown [reset [player]]
+    aliases: [cd]
+permissions:
+  macesmp.use:
+    description: Use the MaceSMP GUI and cooldown command.
+    default: true
+  macesmp.trust:
+    description: Use /trust.
+    default: true
+  macesmp.admin:
+    description: Admin commands for MaceSMP.
+    default: op
