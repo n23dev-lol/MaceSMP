@@ -68,6 +68,9 @@ public class MaceSMPPlugin extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) {
             ensureData(p);
         }
+        if (!spearListener.usingLungeCooldownPlugin()) {
+            getLogger().warning("LungeCooldown plugin not found: using the built-in spear limiter, which is less reliable. Install LungeCooldown 3.2+ for proper lunge blocking.");
+        }
         getLogger().info("MaceSMP " + getPluginMeta().getVersion() + " enabled.");
     }
 
@@ -148,6 +151,7 @@ public class MaceSMPPlugin extends JavaPlugin {
         abilities.onAbilityRemoved(p, old);
         pd.setAbility(type);
         pd.resetCounters();
+        if (spearListener != null) spearListener.clearExternal(p);
         abilities.onAbilityAssigned(p, type);
         ArmorUtil.enforce(this, p);
         items.updateMaces(p, pd);
