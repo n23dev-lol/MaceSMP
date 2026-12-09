@@ -4,6 +4,7 @@ main: com.macesmp.plugin.MaceSMPPlugin
 api-version: '1.21'
 author: MaceSMP
 description: Mace SMP with 7 abilities, tiers and +5 ultimates.
+softdepend: [LungeCooldown]
 commands:
   macesmp:
     description: MaceSMP main command.
