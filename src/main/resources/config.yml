@@ -61,6 +61,8 @@ abilities:
     ult-range: 40.0
     ult-height: 4.0
     ult-retarget-delay-ticks: 20
+    ult-slowness-amplifier: 2      # 2 = Slowness III
+    ult-slowness-seconds: 6
   shieldbreaker:
     shield-cooldown-increase-percent: 40
     base-shield-disable-ticks: 100
@@ -79,8 +81,12 @@ abilities:
     throw-range: 22.0
     ult-cooldown: 90
     ult-range: 25.0
-    ult-damage: 12.0
+    ult-damage: 18.0
+    ult-damage-cap: 20.0
     ult-speed: 1.7
+    ult-slowness-amplifier: 1      # 1 = Slowness II
+    ult-slowness-seconds: 15
+    ult-glowing-seconds: 30
   tank:
     smash-resistance-seconds: 6
     smash-absorption-seconds: 10
@@ -110,6 +116,42 @@ abilities:
     ult-break-blocks: false
     ult-damage-cap: 14.0
     ult-shock-damage: 6.0
+    ult-no-knockback: true          # enemies stay grounded inside the blast
+  vampire:
+    base-heal: 0.5                  # health points per hit (2 = 1 heart)
+    heal-per-tier: 0.3              # added per Mace tier: +1 = 0.8, +5 = 2.0
+    heal-cap-per-hit: 3.0
+    ult-cooldown: 120
+    ult-duration: 15
+    ult-lifesteal-percent: 25       # % of final damage healed during Crimson Feast
+    ult-heal-cap-per-hit: 4.0
+    ult-max-absorption: 8.0         # absorption cap (8 = 4 hearts)
+  sovereign:
+    passive-radius: 5.5
+    passive-slowness-amplifier: 0   # 0 = Slowness I
+    ult-cooldown: 150
+    ult-duration: 7
+    ult-radius: 18.0
+    ult-freeze-ticks: 140
+    freeze-target-cooldown-seconds: 20   # same target cannot be frozen again before this
+  cursed_domain:
+    max-marks: 5
+    mark-expire-seconds: 10
+    bonus-damage-per-mark: 0.04     # +4% damage per mark
+    slowness-seconds: 4
+    slowness-amplifier: 1
+    burst-true-damage: 6.0
+    ult-cooldown: 180
+    ult-duration: 20
+    ult-radius: 16.0
+    ult-caster-strength-amplifier: 0
+    ult-caster-speed-amplifier: 1
+    ult-weakness-amplifier: 0
+    ult-shield-break-ticks: 100
+
+# ---------------- Kill rewards ----------------
+# A player already at max tier who kills someone makes the victim drop a Mace Upgrade item.
+max-tier-kill-drops-upgrade: true
 
 # ---------------- Messages ----------------
 messages:

@@ -48,6 +48,11 @@ public class ItemListener implements Listener {
         }
         if (!plugin.items().isSoulbound(item)) return;
 
+        if (plugin.abilities().isSilenced(p)) {
+            e.setCancelled(true);
+            plugin.abilities().actionBar(p, "&5Your abilities are sealed by a Cursed Domain!");
+            return;
+        }
         if (p.isSneaking()) {
             // direct +5 ultimate: no smash hit needed
             e.setCancelled(true);
@@ -76,6 +81,10 @@ public class ItemListener implements Listener {
     private void reroll(Player p, ItemStack hand) {
         PlayerData pd = plugin.pd(p);
         AbilityType old = pd.ability();
+        if (!old.obtainable()) {
+            plugin.msg(p, "&cYour special ability cannot be rerolled.");
+            return;
+        }
         AbilityType next = plugin.randomAbility(old);
         consumeOne(p, hand);
         plugin.setAbility(p, next); // resets counters, enforces armor, updates mace, saves

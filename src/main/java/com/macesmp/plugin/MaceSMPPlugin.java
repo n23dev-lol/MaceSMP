@@ -101,7 +101,7 @@ public class MaceSMPPlugin extends JavaPlugin {
     public AbilityManager abilities() { return abilities; }
     public SpearListener spear() { return spearListener; }
     public NamespacedKey tankMarkKey() { return tankMarkKey; }
-    public int minTier() { return getConfig().getInt("min-tier", 1); }
+    public int minTier() { return Math.max(1, getConfig().getInt("min-tier", 1)); }
     public int maxTier() { return getConfig().getInt("max-tier", 5); }
     public int startTier() {
         return Math.max(minTier(), Math.min(maxTier(), getConfig().getInt("start-tier", 3)));
@@ -122,8 +122,8 @@ public class MaceSMPPlugin extends JavaPlugin {
     public PlayerData ensureData(Player p) {
         PlayerData pd = data.get(p.getUniqueId());
         if (pd == null) {
-            AbilityType[] all = AbilityType.values();
-            AbilityType type = all[ThreadLocalRandom.current().nextInt(all.length)];
+            List<AbilityType> pool = AbilityType.obtainableList(); // special abilities are never rolled
+            AbilityType type = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
             pd = new PlayerData(p.getUniqueId(), p.getName(), type, startTier());
             data.put(pd);
             data.save();
@@ -139,7 +139,7 @@ public class MaceSMPPlugin extends JavaPlugin {
 
     public AbilityType randomAbility(AbilityType exclude) {
         List<AbilityType> pool = new ArrayList<>();
-        for (AbilityType t : AbilityType.values()) {
+        for (AbilityType t : AbilityType.obtainableList()) {
             if (t != exclude) pool.add(t);
         }
         return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));

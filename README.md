@@ -13,6 +13,13 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 - Crash-safe `players.yml` (immediate saves, 60s autosave, atomic writes, save on quit and disable).
 - Craftable Ability Reroll and Mace Upgrade items (recipes in `config.yml`).
 
+## Abilities
+Obtainable (join + reroll): Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast, **Vampire**.
+Special / unobtainable (admin only via `/macesmp setability <player> <ability>` or the admin GUI): **Sovereign** (alias `time`) and **Cursed Domain** (alias `domain`). Holders of a special ability cannot reroll it away.
+
+## Lunge limits with LungeCooldown
+Install **LungeCooldown 3.2** next to MaceSMP (MaceSMP soft-depends on it and finds it automatically; the console prints "Hooked into LungeCooldown"). LungeCooldown blocks the lunge; MaceSMP decides the charges: 1 lunge per 30s window, 3 for the Spear ability, unlimited during the Spear ultimate. Set `lunge-1/2/3` to `30s` in its config. Without LungeCooldown, MaceSMP falls back to a less reliable built-in limiter.
+
 ## Design notes
 - Tank-made netherite pieces are tagged in their PersistentDataContainer, so only those revert to diamond. Real netherite armor owned by other players is never converted.
 - The lunge limiter counts a spear use as a lunge only if the spear has the Lunge enchantment (`spear-require-lunge-enchant`). Set it to `false` to count every spear use.

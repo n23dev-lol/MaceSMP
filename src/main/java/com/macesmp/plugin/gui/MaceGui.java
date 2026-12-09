@@ -39,8 +39,8 @@ public class MaceGui implements Listener {
         }
     }
 
-    private static final int[] ABILITY_SLOTS = {19, 20, 21, 22, 23, 24, 25};
-    private static final int[] ADMIN_ABILITY_SLOTS = {10, 11, 12, 13, 14, 15, 16};
+    private static final int[] ABILITY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 22, 30, 32};
+    private static final int[] ADMIN_ABILITY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21};
 
     private final MaceSMPPlugin plugin;
 
@@ -140,6 +140,7 @@ public class MaceGui implements Listener {
         for (int i = 0; i < all.length; i++) {
             AbilityType t = all[i];
             inv.setItem(ABILITY_SLOTS[i], icon(t.icon(), t.color() + "&l" + t.display(),
+                    t.obtainable() ? "&aObtainable" : "&6\u2605 SPECIAL - unobtainable (admin only)",
                     "&6Passive: &7" + t.passiveText(),
                     "&dUltimate (+" + plugin.maxTier() + "): &7" + t.ultimateText(),
                     "",
@@ -186,7 +187,8 @@ public class MaceGui implements Listener {
             AbilityType t = all[i];
             boolean current = pd.ability() == t;
             inv.setItem(ADMIN_ABILITY_SLOTS[i], icon(t.icon(), t.color() + "&l" + t.display(),
-                    current ? "&aCurrent ability" : "&7Click to set as your ability"));
+                    current ? "&aCurrent ability" : "&7Click to set as your ability",
+                    t.obtainable() ? "&8Obtainable" : "&6\u2605 Special (admin only)"));
         }
         inv.setItem(28, icon(Material.RED_CONCRETE, "&c-1 tier", "&7Lower your tier"));
         inv.setItem(29, icon(Material.EXPERIENCE_BOTTLE, "&eTier +" + pd.tier()));

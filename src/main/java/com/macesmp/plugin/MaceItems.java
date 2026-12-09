@@ -64,6 +64,7 @@ public class MaceItems {
         double bonus = plugin.getConfig().getDouble("damage-bonus-per-tier", 0.05) * (pd.tier() - 1) * 100.0;
         List<String> lore = new ArrayList<>();
         lore.add("&8Soulbound");
+        if (!a.obtainable()) lore.add("&6\u2605 SPECIAL ABILITY &8(unobtainable)");
         lore.add("&7Ability: " + a.color() + a.display());
         lore.add("&7Tier: &e+" + pd.tier() + " &8(&7+" + String.format("%.0f", bonus) + "% damage&8)");
         lore.add("");

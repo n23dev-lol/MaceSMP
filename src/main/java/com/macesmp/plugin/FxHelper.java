@@ -124,6 +124,18 @@ public final class FxHelper {
                 burst(loc, Particle.CLOUD, 15, 0.3, 0.1);
                 sound(loc, "item.trident.riptide_3", 0.8f, 1.0f);
             }
+            case VAMPIRE -> {
+                burst(loc.clone().add(0, 1, 0), Particle.DAMAGE_INDICATOR, 12, 0.3, 0.1);
+                sound(loc, "entity.vex.charge", 0.6f, 0.8f);
+            }
+            case SOVEREIGN -> {
+                burst(loc.clone().add(0, 1, 0), Particle.END_ROD, 12, 0.4, 0.02);
+                sound(loc, "block.bell.use", 0.6f, 0.6f);
+            }
+            case CURSED_DOMAIN -> {
+                burst(loc.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 20, 0.4, 0.05);
+                sound(loc, "entity.wither.hurt", 0.6f, 0.6f);
+            }
         }
     }
 
@@ -142,6 +154,9 @@ public final class FxHelper {
             case TANK -> { burst(l.clone().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 60, 0.6, 0.4); sound(l, "item.totem.use", 0.8f, 0.8f); }
             case THUNDER -> { sound(l, "entity.lightning_bolt.thunder", 1.2f, 0.8f); burst(l.clone().add(0, 1, 0), Particle.ELECTRIC_SPARK, 80, 0.7, 0.5); }
             case BLAST -> { sound(l, "entity.generic.explode", 0.8f, 0.7f); burst(l.clone().add(0, 1, 0), Particle.EXPLOSION, 4, 0.8, 0); }
+            case VAMPIRE -> { burst(l.clone().add(0, 1, 0), Particle.DAMAGE_INDICATOR, 40, 0.6, 0.2); sound(l, "entity.vex.charge", 1.0f, 0.5f); }
+            case SOVEREIGN -> { burst(l.clone().add(0, 1, 0), Particle.REVERSE_PORTAL, 80, 0.6, 0.5); sound(l, "block.bell.use", 1.2f, 0.5f); }
+            case CURSED_DOMAIN -> { burst(l.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 60, 0.7, 0.1); sound(l, "entity.wither.spawn", 1.0f, 0.6f); }
         }
     }
 

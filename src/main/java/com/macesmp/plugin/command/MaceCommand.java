@@ -58,7 +58,7 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
                 Player t = Bukkit.getPlayerExact(args[1]);
                 AbilityType type = AbilityType.parse(args[2]);
                 if (t == null) { plugin.msg(sender, "&cPlayer not online."); return true; }
-                if (type == null) { plugin.msg(sender, "&cUnknown ability. Use: " + abilityNames()); return true; }
+                if (type == null) { plugin.msg(sender, "&cUnknown ability. Use: " + abilityNames() + ", time, domain"); return true; }
                 plugin.setAbility(t, type);
                 plugin.msg(sender, "Set " + t.getName() + "'s ability to " + type.color() + type.display() + "&7.");
                 plugin.msg(t, "Your ability is now " + type.color() + type.display() + "&7.");
@@ -181,6 +181,7 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
             List<String> options = new ArrayList<>();
             if (sub.equals("setability")) {
                 for (AbilityType t : AbilityType.values()) options.add(t.name().toLowerCase(Locale.ROOT));
+                options.addAll(List.of("sovereign", "time", "cursed_domain", "domain"));
             } else if (sub.equals("settier")) {
                 for (int i = plugin.minTier(); i <= plugin.maxTier(); i++) options.add(String.valueOf(i));
             } else if (sub.equals("give")) {

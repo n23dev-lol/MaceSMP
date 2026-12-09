@@ -103,7 +103,7 @@ public class TomahawkAbility extends MaceAbility {
             return false;
         }
         Flight f = new Flight(p, p.getEyeLocation().getDirection(), cfgD("ult-speed", 1.7),
-                range * 2, Math.min(12.0, cfgD("ult-damage", 12.0)), target);
+                range * 2, Math.min(cfgD("ult-damage-cap", 20.0), cfgD("ult-damage", 18.0)), target);
         f.start();
         return true;
     }
@@ -224,6 +224,12 @@ public class TomahawkAbility extends MaceAbility {
 
         private void strike(LivingEntity target) {
             plugin.internalDamage(target, damage, owner);
+            if (homing != null) {
+                target.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS,
+                        cfgI("ult-slowness-seconds", 15) * 20, cfgI("ult-slowness-amplifier", 1), false, true, true));
+                target.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.GLOWING,
+                        cfgI("ult-glowing-seconds", 30) * 20, 0, false, false, true));
+            }
             Vector kb = target.getLocation().toVector().subtract(pos.toVector()).setY(0.2);
             if (kb.lengthSquared() > 0.0001) target.setVelocity(target.getVelocity().add(kb.normalize().multiply(0.4)));
             FxHelper.smashImpact(target.getLocation());

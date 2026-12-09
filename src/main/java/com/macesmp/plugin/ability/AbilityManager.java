@@ -37,6 +37,29 @@ public class AbilityManager {
         abilities.put(AbilityType.TANK, new TankAbility(plugin));
         abilities.put(AbilityType.THUNDER, new ThunderAbility(plugin));
         abilities.put(AbilityType.BLAST, new BlastAbility(plugin));
+        abilities.put(AbilityType.VAMPIRE, new VampireAbility(plugin));
+        this.sovereign = new SovereignAbility(plugin);
+        this.domain = new CursedDomainAbility(plugin);
+        abilities.put(AbilityType.SOVEREIGN, sovereign);
+        abilities.put(AbilityType.CURSED_DOMAIN, domain);
+        Bukkit.getPluginManager().registerEvents(sovereign, plugin);
+        Bukkit.getPluginManager().registerEvents(domain, plugin);
+    }
+
+    private final SovereignAbility sovereign;
+    private final CursedDomainAbility domain;
+
+    public SovereignAbility sovereign() { return sovereign; }
+    public CursedDomainAbility domain() { return domain; }
+
+    /** Trapped inside a Cursed Domain: ultimates and active triggers are sealed. */
+    public boolean isSilenced(Player p) {
+        return domain.isTrapped(p);
+    }
+
+    /** Frozen by Time Stop or trapped by a Cursed Domain: no teleporting. */
+    public boolean isTeleportLocked(Player p) {
+        return sovereign.isFrozen(p) || domain.isTrapped(p);
     }
 
     public MaceAbility get(AbilityType t) { return abilities.get(t); }
@@ -67,7 +90,7 @@ public class AbilityManager {
     }
 
     public boolean isUltActive(Player p) {
-        return ultActiveRemainingMs(p) > 0L;
+        return ultActiveRemainingMs(p) > 0L && !isSilenced(p);
     }
 
     public long passiveRemainingMs(Player p) {
@@ -106,6 +129,10 @@ public class AbilityManager {
         MaceAbility ability = abilities.get(pd.ability());
         if (pd.tier() < plugin.maxTier()) {
             actionBar(p, "&cUltimate unlocks at tier +" + plugin.maxTier());
+            return false;
+        }
+        if (isSilenced(p)) {
+            actionBar(p, "&5Your ultimate is sealed by a Cursed Domain!");
             return false;
         }
         if (isUltActive(p)) {
@@ -169,8 +196,8 @@ public class AbilityManager {
             if (pd == null) continue;
             MaceAbility ability = abilities.get(pd.ability());
 
-            boolean active = ultActiveEnd.containsKey(p.getUniqueId());
-            if (active && ultActiveEnd.getOrDefault(p.getUniqueId(), Long.MAX_VALUE) <= now) {
+            boolean active = ultActiveEnd.containsKey(p.getUniqueId()) && !isSilenced(p);
+            if (ultActiveEnd.getOrDefault(p.getUniqueId(), Long.MAX_VALUE) <= now) {
                 endUltimate(p, true);
                 active = false;
             }

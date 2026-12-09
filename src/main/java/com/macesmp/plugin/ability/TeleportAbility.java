@@ -30,6 +30,7 @@ public class TeleportAbility extends MaceAbility {
     @Override
     public boolean onIncomingSmash(Player owner, Player attacker, EntityDamageByEntityEvent event) {
         if (plugin.abilities().passiveRemainingMs(owner) > 0) return false;
+        if (plugin.abilities().isTeleportLocked(owner)) return false; // frozen or trapped in a domain
         Location dest = findBlinkSpot(owner, attacker);
         if (dest == null) return false;
 
@@ -91,6 +92,10 @@ public class TeleportAbility extends MaceAbility {
 
     @Override
     public boolean activateUltimate(Player p) {
+        if (plugin.abilities().isTeleportLocked(p)) {
+            tell(p, "&cYou cannot teleport right now.");
+            return false;
+        }
         LivingEntity target = findTarget(p, cfgD("ult-range", 40.0));
         if (target == null) {
             tell(p, "&cNo target in range.");
@@ -120,6 +125,9 @@ public class TeleportAbility extends MaceAbility {
                 p.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
                 FxHelper.passiveTrigger(AbilityType.TELEPORT, dest);
                 lastUltTeleport.put(p.getUniqueId(), System.currentTimeMillis());
+                // high Slowness so the target cannot sprint away during the smash combo
+                target.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS,
+                        cfgI("ult-slowness-seconds", 6) * 20, cfgI("ult-slowness-amplifier", 2), false, true, true));
                 return true;
             }
         }

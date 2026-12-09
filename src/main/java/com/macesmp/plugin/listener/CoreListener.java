@@ -1,6 +1,11 @@
 package com.macesmp.plugin.listener;
 
 import com.macesmp.plugin.ArmorUtil;
+import com.macesmp.plugin.FxHelper;
+import com.macesmp.plugin.Txt;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Particle;
+import java.time.Duration;
 import com.macesmp.plugin.MaceSMPPlugin;
 import com.macesmp.plugin.PlayerData;
 import org.bukkit.entity.ArmorStand;
@@ -97,8 +102,9 @@ public class CoreListener implements Listener {
 
         PlayerData vd = plugin.pd(victim);
         int loss = plugin.getConfig().getInt("death-tier-loss", 1);
-        int newVictim = Math.max(plugin.minTier(), vd.tier() - loss);
-        boolean changedVictim = newVictim != vd.tier();
+        int beforeVictim = vd.tier();
+        // floor guard: never below min-tier (+1)
+        int newVictim = Math.max(plugin.minTier(), beforeVictim - loss);
         vd.setTier(newVictim);
 
         if (killer != null && !killer.equals(victim)) {
@@ -106,20 +112,41 @@ public class CoreListener implements Listener {
             boolean friendly = plugin.isTrusted(killer.getUniqueId(), victim)
                     || plugin.isTrusted(victim.getUniqueId(), killer);
             if (!friendly) {
-                int gain = plugin.getConfig().getInt("kill-tier-gain", 1);
+                int max = plugin.maxTier();
                 int before = kd.tier();
-                kd.setTier(Math.min(plugin.maxTier(), before + gain));
-                if (kd.tier() != before) {
-                    plugin.items().updateMaces(killer, kd);
-                    plugin.msg(killer, "Tier increased to &e+" + kd.tier() + "&7.");
-                    if (kd.tier() >= plugin.maxTier()) {
-                        plugin.msg(killer, "&6Your ultimate is unlocked! &7Shift + Right-Click with your Mace.");
+                if (before >= max) {
+                    // already at max: tier stays capped, victim drops a physical +1 Tier item
+                    kd.setTier(max);
+                    if (plugin.getConfig().getBoolean("max-tier-kill-drops-upgrade", true)) {
+                        victim.getWorld().dropItemNaturally(victim.getLocation(), plugin.items().createUpgrade(1));
+                        plugin.msg(killer, "&6Max tier! &7" + victim.getName() + " dropped a &6Mace Upgrade&7.");
                     }
+                } else {
+                    int gain = Math.max(1, plugin.getConfig().getInt("kill-tier-gain", 1));
+                    kd.setTier(Math.min(max, before + gain));
+                    plugin.items().updateMaces(killer, kd);
+                    announceTierUp(killer, before, kd.tier());
                 }
             }
         }
-        if (changedVictim) plugin.msg(victim, "Tier decreased to &e+" + vd.tier() + "&7.");
+        if (newVictim != beforeVictim) {
+            plugin.items().updateMaces(victim, vd);
+            plugin.msg(victim, "Tier decreased: &c+" + beforeVictim + " &7-> &e+" + newVictim);
+        }
         plugin.data().save();
+    }
+
+    private void announceTierUp(Player killer, int from, int to) {
+        plugin.msg(killer, "Your Mace upgraded: &e+" + from + " &7-> &a+" + to);
+        killer.showTitle(Title.title(Txt.c("&6&lMACE UPGRADED"), Txt.c("&e+" + from + " &7-> &a&l+" + to),
+                Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1600), Duration.ofMillis(400))));
+        plugin.abilities().actionBar(killer, "&6Mace tier &e+" + from + " &7-> &a+" + to);
+        FxHelper.sound(killer.getLocation(), "entity.player.levelup", 1.0f, 1.2f);
+        FxHelper.sound(killer.getLocation(), "block.amethyst_block.chime", 1.0f, 1.4f);
+        FxHelper.burst(killer.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 40, 0.5, 0.4);
+        if (to >= plugin.maxTier()) {
+            plugin.msg(killer, "&6Your ultimate is unlocked! &7Shift + Right-Click with your Mace.");
+        }
     }
 
     // ---------------- soulbound protection ----------------
