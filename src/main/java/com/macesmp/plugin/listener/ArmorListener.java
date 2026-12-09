@@ -2,7 +2,6 @@ package com.macesmp.plugin.listener;
 
 import com.macesmp.plugin.ArmorUtil;
 import com.macesmp.plugin.MaceSMPPlugin;
-import io.papermc.paper.event.player.PlayerArmorChangeEvent;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -135,12 +134,6 @@ public class ArmorListener implements Listener {
     public void onDispense(BlockDispenseArmorEvent e) {
         if (!(e.getTargetEntity() instanceof Player p)) return;
         if (capped(p) && ArmorUtil.isNetheriteArmor(e.getItem())) e.setCancelled(true);
-    }
-
-    /** Safety net for every other way armor can change (Paper). */
-    @EventHandler
-    public void onArmorChange(PlayerArmorChangeEvent e) {
-        recheck(e.getPlayer());
     }
 
     // ---------------- drops ----------------
