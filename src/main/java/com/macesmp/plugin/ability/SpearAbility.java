@@ -15,6 +15,7 @@ public class SpearAbility extends MaceAbility {
     @Override
     public boolean activateUltimate(Player p) {
         SpearUtil.setCooldown(p, 0);
+        plugin.spear().clearExternal(p);
         p.setFoodLevel(20);
         p.setSaturation(20f);
         tell(p, "&bSpear Ultimate &7- infinite lunges for " + ultDurationSeconds() + "s!");
@@ -27,6 +28,7 @@ public class SpearAbility extends MaceAbility {
         p.setFoodLevel(20);
         p.setSaturation(20f);
         SpearUtil.setCooldown(p, 0);
+        plugin.spear().clearExternal(p);
         if (p.isSprinting()) {
             FxHelper.burst(p.getLocation().add(0, 0.2, 0), org.bukkit.Particle.CLOUD, 2, 0.2, 0.01);
         }
