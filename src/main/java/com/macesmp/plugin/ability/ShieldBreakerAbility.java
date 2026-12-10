@@ -52,7 +52,16 @@ public class ShieldBreakerAbility extends MaceAbility {
     @Override
     public void onHit(Player attacker, LivingEntity victim, EntityDamageByEntityEvent event, boolean smash) {
         if (!(victim instanceof Player vp)) return;
-        if (!shieldUp(vp)) return;
+        // swords and every other weapon break shields too (no axe needed)
+        if (!cfgB("break-with-any-weapon", true)) {
+            String weapon = attacker.getInventory().getItemInMainHand().getType().name();
+            if (!weapon.endsWith("_AXE") && !weapon.equals("MACE")) return;
+        }
+        boolean shieldInHand = vp.getInventory().getItemInMainHand().getType() == Material.SHIELD
+                || vp.getInventory().getItemInOffHand().getType() == Material.SHIELD;
+        // fully blocked hit (0 damage) with a shield in hand also counts, even before the raise delay ends
+        boolean blockedHit = shieldInHand && event.getFinalDamage() <= 0.0001;
+        if (!shieldUp(vp) && !blockedHit) return;
         breakShield(vp, extendedTicks(cfgD("shield-cooldown-increase-percent", 40)));
         FxHelper.passiveTrigger(AbilityType.SHIELDBREAKER, vp.getLocation());
     }

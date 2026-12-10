@@ -13,6 +13,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -71,6 +74,51 @@ public class AnchorAbility extends MaceAbility implements Listener {
         }
         if (++fxCounter % 8 == 0) {
             FxHelper.dustRing(owner.getLocation().add(0, 0.1, 0), radius, Color.fromRGB(40, 90, 120), 1.0f, 16, 0);
+        }
+    }
+
+    // ---------------- passive: wind charges of enemies do nothing near an Anchor ----------------
+
+    private boolean isWindCharge(org.bukkit.entity.Entity e) {
+        return e.getType().name().contains("WIND_CHARGE");
+    }
+
+    /** The Anchor owner (if any) within passive-radius of {@code at} who does not trust {@code shooter}. */
+    private Player anchorNear(Player shooter, Location at) {
+        long now = System.currentTimeMillis();
+        double radius = cfgD("passive-radius", 6.0);
+        for (Map.Entry<UUID, Long> en : seen.entrySet()) {
+            if (now - en.getValue() > 600L) continue;
+            Player owner = Bukkit.getPlayer(en.getKey());
+            if (owner == null || owner.isDead() || shooter.equals(owner) || !plugin.validTarget(owner, shooter)) continue;
+            if (!owner.getWorld().equals(at.getWorld())) continue;
+            if (owner.getLocation().distanceSquared(at) <= radius * radius) return owner;
+        }
+        return null;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onWindLaunch(ProjectileLaunchEvent e) {
+        if (!cfgB("block-wind-charges", true) || !isWindCharge(e.getEntity())) return;
+        if (!(e.getEntity().getShooter() instanceof Player shooter)) return;
+        Player owner = anchorNear(shooter, shooter.getLocation());
+        if (owner != null) {
+            e.setCancelled(true);
+            shooter.sendActionBar(Txt.c("&3" + owner.getName() + "'s Anchor stops your wind charges"));
+            FxHelper.burst(shooter.getLocation().add(0, 1, 0), Particle.CLOUD, 10, 0.3, 0.02);
+        }
+    }
+
+    /** Charges thrown from outside that land near an Anchor are removed before they burst. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onWindHit(ProjectileHitEvent e) {
+        if (!cfgB("block-wind-charges", true) || !isWindCharge(e.getEntity())) return;
+        Projectile proj = e.getEntity();
+        if (!(proj.getShooter() instanceof Player shooter)) return;
+        if (anchorNear(shooter, proj.getLocation()) != null) {
+            e.setCancelled(true);
+            proj.remove();
+            FxHelper.burst(proj.getLocation(), Particle.CLOUD, 10, 0.2, 0.02);
         }
     }
 

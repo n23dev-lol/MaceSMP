@@ -223,6 +223,7 @@ public class AbilityManager {
             if (tickCounter % 5 == 0) {
                 ArmorUtil.enforce(plugin, p);
                 plugin.items().ensureMace(p, pd);
+                plugin.items().sanitizeMaces(p, pd);
                 sendStatus(p, pd, ability);
             }
         }

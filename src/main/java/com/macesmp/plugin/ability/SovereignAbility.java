@@ -135,12 +135,21 @@ public class SovereignAbility extends MaceAbility implements Listener {
     }
 
     private void unfreeze(UUID id, boolean notify) {
+        unfreeze(id, notify, false);
+    }
+
+    /** @param slow apply the post-freeze Slowness (only when the freeze ran out normally) */
+    private void unfreeze(UUID id, boolean notify, boolean slow) {
         Frozen f = frozen.remove(id);
         if (f == null) return;
         Player t = Bukkit.getPlayer(id);
         if (t != null && notify) {
             t.sendActionBar(Txt.c("&aTime flows again"));
             FxHelper.sound(t.getLocation(), "block.beacon.activate", 0.8f, 1.6f);
+        }
+        if (t != null && slow && t.isOnline() && !t.isDead()) {
+            t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,
+                    cfgI("post-freeze-slowness-seconds", 6) * 20, cfgI("post-freeze-slowness-amplifier", 2), false, true, true));
         }
     }
 
@@ -158,7 +167,7 @@ public class SovereignAbility extends MaceAbility implements Listener {
                     Player t = Bukkit.getPlayer(id);
                     if (f == null) continue;
                     if (t == null || !t.isOnline() || t.isDead() || now >= f.until) {
-                        unfreeze(id, true);
+                        unfreeze(id, true, now >= f.until);
                         continue;
                     }
                     t.setVelocity(new Vector(0, 0, 0));

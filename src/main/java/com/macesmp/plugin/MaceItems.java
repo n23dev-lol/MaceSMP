@@ -76,7 +76,45 @@ public class MaceItems {
         meta.lore(Txt.lore(lore));
         meta.setUnbreakable(true);
         meta.getPersistentDataContainer().set(soulboundKey, PersistentDataType.BYTE, (byte) 1);
+        if (plugin.getConfig().getBoolean("mace-enchants-blocked", true)) {
+            for (org.bukkit.enchantments.Enchantment en : new ArrayList<>(meta.getEnchants().keySet())) {
+                meta.removeEnchant(en);
+            }
+            org.bukkit.enchantments.Enchantment wb = windBurst();
+            if (wb != null && pd.tier() >= plugin.getConfig().getInt("wind-burst-min-tier", 4)) {
+                meta.addEnchant(wb, Math.max(1, plugin.getConfig().getInt("wind-burst-level", 1)), true);
+            }
+        }
         it.setItemMeta(meta);
+    }
+
+    private org.bukkit.enchantments.Enchantment windBurst() {
+        return org.bukkit.Registry.ENCHANTMENT.get(NamespacedKey.minecraft("wind_burst"));
+    }
+
+    /** True when the item carries enchants other than the allowed Wind Burst. */
+    private boolean enchantsWrong(ItemStack it, PlayerData pd) {
+        ItemMeta meta = it.getItemMeta();
+        if (meta == null) return false;
+        org.bukkit.enchantments.Enchantment wb = windBurst();
+        boolean wantWb = wb != null && pd.tier() >= plugin.getConfig().getInt("wind-burst-min-tier", 4);
+        int level = Math.max(1, plugin.getConfig().getInt("wind-burst-level", 1));
+        java.util.Map<org.bukkit.enchantments.Enchantment, Integer> have = meta.getEnchants();
+        if (wantWb) return have.size() != 1 || have.getOrDefault(wb, 0) != level;
+        return !have.isEmpty();
+    }
+
+    /** Strips illegal enchants / grants Wind Burst on every soulbound mace the player carries. */
+    public void sanitizeMaces(Player p, PlayerData pd) {
+        if (!plugin.getConfig().getBoolean("mace-enchants-blocked", true)) return;
+        ItemStack[] contents = p.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            ItemStack st = contents[i];
+            if (isSoulbound(st) && enchantsWrong(st, pd)) {
+                applyMaceMeta(st, pd);
+                p.getInventory().setItem(i, st);
+            }
+        }
     }
 
     public boolean hasMace(Player p) {
