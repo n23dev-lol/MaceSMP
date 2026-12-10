@@ -7,8 +7,8 @@ import java.util.UUID;
 public class PlayerData {
     private final UUID uuid;
     private String name;
-    private AbilityType ability;
-    private int tier;
+    private AbilityType ability;   // transient: set only while the player carries a valid Mace
+    private int tier;              // Bloodlust tier, saved per player
     private final Set<UUID> trusted = new LinkedHashSet<>();
 
     // transient state (never saved)
@@ -17,10 +17,10 @@ public class PlayerData {
     public long spearLastCount = 0L;
     public int thunderHits = 0;
 
-    public PlayerData(UUID uuid, String name, AbilityType ability, int tier) {
+    public PlayerData(UUID uuid, String name, int tier) {
         this.uuid = uuid;
         this.name = name;
-        this.ability = ability;
+        this.ability = null;
         this.tier = tier;
     }
 

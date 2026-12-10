@@ -70,12 +70,11 @@ public class DataManager {
                 }
                 ConfigurationSection p = sec.getConfigurationSection(key);
                 if (p == null) continue;
-                AbilityType type = AbilityType.parse(p.getString("ability"));
-                if (type == null) type = AbilityType.values()[0];
                 int min = plugin.minTier();
                 int max = plugin.maxTier();
-                int tier = Math.max(min, Math.min(max, p.getInt("tier", plugin.startTier())));
-                PlayerData pd = new PlayerData(id, p.getString("name", "unknown"), type, tier);
+                // "bloodlust" replaces the old "tier"/"ability" keys, so old data is ignored (fresh start)
+                int tier = Math.max(min, Math.min(max, p.getInt("bloodlust", min)));
+                PlayerData pd = new PlayerData(id, p.getString("name", "unknown"), tier);
                 for (String t : p.getStringList("trusted")) {
                     try {
                         pd.trusted().add(UUID.fromString(t));
@@ -95,8 +94,7 @@ public class DataManager {
         for (PlayerData pd : players.values()) {
             String base = "players." + pd.uuid();
             cfg.set(base + ".name", pd.name());
-            cfg.set(base + ".ability", pd.ability().name());
-            cfg.set(base + ".tier", pd.tier());
+            cfg.set(base + ".bloodlust", pd.tier());
             java.util.List<String> trusted = new java.util.ArrayList<>();
             for (UUID u : pd.trusted()) trusted.add(u.toString());
             cfg.set(base + ".trusted", trusted);

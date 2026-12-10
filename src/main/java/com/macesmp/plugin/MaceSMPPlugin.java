@@ -21,14 +21,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class MaceSMPPlugin extends JavaPlugin {
     private DataManager data;
     private MaceItems items;
+    private MaceRegistry registry;
+    private com.macesmp.plugin.forge.ForgeManager forges;
     private AbilityManager abilities;
     private SpearListener spearListener;
     private NamespacedKey tankMarkKey;
@@ -43,8 +42,11 @@ public class MaceSMPPlugin extends JavaPlugin {
         data = new DataManager(this);
         data.load();
         items = new MaceItems(this);
-        items.registerRecipes();
+        registry = new MaceRegistry(this);
+        registry.load();
         abilities = new AbilityManager(this);
+        forges = new com.macesmp.plugin.forge.ForgeManager(this);
+        forges.load();
 
         spearListener = new SpearListener(this);
         Bukkit.getPluginManager().registerEvents(new CoreListener(this), this);
@@ -53,6 +55,8 @@ public class MaceSMPPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new CombatListener(this), this);
         Bukkit.getPluginManager().registerEvents(new ItemListener(this), this);
         Bukkit.getPluginManager().registerEvents(new com.macesmp.plugin.listener.RulesListener(this), this);
+        Bukkit.getPluginManager().registerEvents(forges, this);
+        Bukkit.getScheduler().runTaskTimer(this, registry::tick, 20L, 10L);
         MaceGui gui = new MaceGui(this);
         Bukkit.getPluginManager().registerEvents(gui, this);
 
@@ -79,7 +83,8 @@ public class MaceSMPPlugin extends JavaPlugin {
     public void onDisable() {
         if (autosaveTask != null) autosaveTask.cancel();
         if (abilities != null) abilities.shutdown();
-        if (items != null) items.unregisterRecipes();
+        if (registry != null) registry.save();
+        if (forges != null) forges.save();
         if (data != null) data.saveBlocking();
     }
 
@@ -92,21 +97,20 @@ public class MaceSMPPlugin extends JavaPlugin {
 
     public void reload() {
         reloadConfig();
-        items.registerRecipes();
+        if (forges != null) forges.refreshHolograms();
     }
 
     // ---------------- accessors ----------------
 
     public DataManager data() { return data; }
     public MaceItems items() { return items; }
+    public MaceRegistry maces() { return registry; }
+    public com.macesmp.plugin.forge.ForgeManager forges() { return forges; }
     public AbilityManager abilities() { return abilities; }
     public SpearListener spear() { return spearListener; }
     public NamespacedKey tankMarkKey() { return tankMarkKey; }
     public int minTier() { return Math.max(1, getConfig().getInt("min-tier", 1)); }
     public int maxTier() { return getConfig().getInt("max-tier", 5); }
-    public int startTier() {
-        return Math.max(minTier(), Math.min(maxTier(), getConfig().getInt("start-tier", 3)));
-    }
 
     public String prefix() { return getConfig().getString("messages.prefix", "&8[&6MaceSMP&8] &7"); }
 
@@ -123,9 +127,7 @@ public class MaceSMPPlugin extends JavaPlugin {
     public PlayerData ensureData(Player p) {
         PlayerData pd = data.get(p.getUniqueId());
         if (pd == null) {
-            List<AbilityType> pool = AbilityType.obtainableList(); // special abilities are never rolled
-            AbilityType type = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
-            pd = new PlayerData(p.getUniqueId(), p.getName(), type, startTier());
+            pd = new PlayerData(p.getUniqueId(), p.getName(), minTier());
             data.put(pd);
             data.save();
         } else if (!pd.name().equals(p.getName())) {
@@ -138,31 +140,29 @@ public class MaceSMPPlugin extends JavaPlugin {
         return ensureData(p);
     }
 
-    public AbilityType randomAbility(AbilityType exclude) {
-        List<AbilityType> pool = new ArrayList<>();
-        for (AbilityType t : AbilityType.obtainableList()) {
-            if (t != exclude) pool.add(t);
-        }
-        return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+    /** Re-checks the player's inventory against the registry and updates their active ability. */
+    public AbilityType syncMace(Player p) {
+        AbilityType t = registry.sync(p);
+        applyHolderAbility(p, t);
+        return t;
     }
 
-    public void setAbility(Player p, AbilityType type) {
+    /** Sets (or clears, with null) the ability that comes from the Mace the player carries. */
+    public void applyHolderAbility(Player p, AbilityType type) {
         PlayerData pd = pd(p);
         AbilityType old = pd.ability();
-        abilities.onAbilityRemoved(p, old);
+        if (old == type) return;
+        if (old != null) abilities.onAbilityRemoved(p, old);
         pd.setAbility(type);
         pd.resetCounters();
         if (spearListener != null) spearListener.clearExternal(p);
-        abilities.onAbilityAssigned(p, type);
+        if (type != null) abilities.onAbilityAssigned(p, type);
         ArmorUtil.enforce(this, p);
-        items.updateMaces(p, pd);
-        data.save();
     }
 
     public void setTier(Player p, int tier) {
         PlayerData pd = pd(p);
         pd.setTier(Math.max(minTier(), Math.min(maxTier(), tier)));
-        items.updateMaces(p, pd);
         data.save();
     }
 

@@ -2,46 +2,51 @@ package com.macesmp.plugin.listener;
 
 import com.macesmp.plugin.ArmorUtil;
 import com.macesmp.plugin.FxHelper;
-import com.macesmp.plugin.Txt;
-import net.kyori.adventure.title.Title;
-import org.bukkit.Particle;
-import java.time.Duration;
 import com.macesmp.plugin.MaceSMPPlugin;
 import com.macesmp.plugin.PlayerData;
+import com.macesmp.plugin.Txt;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.EnumSet;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
-/** Join/quit/death handling, tiers and the Soulbound Mace protections. */
+/** Join/quit/death handling, Bloodlust tiers and the Mace carry rules (inventory only, drops, pickup). */
 public class CoreListener implements Listener {
-    private static final Set<InventoryType> WORKSTATIONS = EnumSet.of(
-            InventoryType.ANVIL, InventoryType.ENCHANTING, InventoryType.GRINDSTONE, InventoryType.SMITHING);
-
     private final MaceSMPPlugin plugin;
 
     public CoreListener(MaceSMPPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    private boolean sb(ItemStack s) {
+        return plugin.items().isSoulbound(s);
     }
 
     // ---------------- join / quit / respawn ----------------
@@ -49,13 +54,10 @@ public class CoreListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        PlayerData pd = plugin.ensureData(p);
+        plugin.ensureData(p);
         plugin.later(() -> {
             if (!p.isOnline()) return;
-            if (plugin.items().ensureMace(p, pd)) {
-                plugin.msg(p, "You received your &6Soulbound Mace&7 with ability " + pd.ability().color() + pd.ability().display() + "&7.");
-            }
-            plugin.items().updateMaces(p, pd);
+            plugin.syncMace(p); // purges restored / duplicated / revoked maces
             ArmorUtil.enforce(plugin, p);
             plugin.spear().sync(p);
         });
@@ -73,14 +75,12 @@ public class CoreListener implements Listener {
         Player p = e.getPlayer();
         plugin.later(() -> {
             if (!p.isOnline()) return;
-            PlayerData pd = plugin.pd(p);
-            plugin.items().ensureMace(p, pd);
-            plugin.items().updateMaces(p, pd);
+            plugin.syncMace(p);
             ArmorUtil.enforce(plugin, p);
         });
     }
 
-    // ---------------- death: tiers + soulbound ----------------
+    // ---------------- death: maces drop, Bloodlust tiers ----------------
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDeath(PlayerDeathEvent e) {
@@ -88,22 +88,51 @@ public class CoreListener implements Listener {
         Player killer = victim.getKiller();
         plugin.abilities().endUltimate(victim, false);
 
-        // keep the Soulbound Mace, revert Tank-made netherite in the drops
+        // the Mace always drops (even with keepInventory), everything else reverts Tank netherite
+        List<ItemStack> maces = new ArrayList<>();
         List<ItemStack> drops = e.getDrops();
         for (int i = drops.size() - 1; i >= 0; i--) {
             ItemStack s = drops.get(i);
-            if (plugin.items().isSoulbound(s)) {
-                e.getItemsToKeep().add(s);
+            if (sb(s)) {
+                maces.add(s);
                 drops.remove(i);
             } else {
                 drops.set(i, ArmorUtil.revertIfMarked(plugin, s));
             }
         }
+        List<ItemStack> keep = e.getItemsToKeep();
+        for (int i = keep.size() - 1; i >= 0; i--) {
+            if (sb(keep.get(i))) {
+                maces.add(keep.get(i));
+                keep.remove(i);
+            }
+        }
+        if (e.getKeepInventory()) {
+            ItemStack[] contents = victim.getInventory().getContents();
+            for (int i = 0; i < contents.length; i++) {
+                if (sb(contents[i])) {
+                    maces.add(contents[i]);
+                    victim.getInventory().setItem(i, null);
+                }
+            }
+        }
+        ItemStack cursor = victim.getItemOnCursor();
+        if (sb(cursor)) {
+            maces.add(cursor);
+            victim.setItemOnCursor(null);
+        }
+        boolean dropped = false;
+        for (ItemStack m : maces) {
+            if (plugin.maces().validFor(m, victim.getUniqueId()) && !dropped) {
+                plugin.maces().dropAt(m, victim.getLocation());
+                dropped = true; // one mace per player, anything else is a stale copy
+            }
+        }
 
+        // Bloodlust: killer (holding a Mace) +1, victim -1
         PlayerData vd = plugin.pd(victim);
-        int loss = plugin.getConfig().getInt("death-tier-loss", 1);
+        int loss = Math.max(1, plugin.getConfig().getInt("death-tier-loss", 1));
         int beforeVictim = vd.tier();
-        // floor guard: never below min-tier (+1)
         int newVictim = Math.max(plugin.minTier(), beforeVictim - loss);
         vd.setTier(newVictim);
 
@@ -111,62 +140,92 @@ public class CoreListener implements Listener {
             PlayerData kd = plugin.pd(killer);
             boolean friendly = plugin.isTrusted(killer.getUniqueId(), victim)
                     || plugin.isTrusted(victim.getUniqueId(), killer);
-            if (!friendly) {
-                int max = plugin.maxTier();
+            if (!friendly && kd.ability() != null) {
                 int before = kd.tier();
-                if (before >= max) {
-                    // already at max: tier stays capped, victim drops a physical +1 Tier item
-                    kd.setTier(max);
-                    if (plugin.getConfig().getBoolean("max-tier-kill-drops-upgrade", true)) {
-                        victim.getWorld().dropItemNaturally(victim.getLocation(), plugin.items().createUpgrade(1));
-                        plugin.msg(killer, "&6Max tier! &7" + victim.getName() + " dropped a &6Mace Upgrade&7.");
-                    }
-                } else {
-                    int gain = Math.max(1, plugin.getConfig().getInt("kill-tier-gain", 1));
-                    kd.setTier(Math.min(max, before + gain));
-                    plugin.items().updateMaces(killer, kd);
-                    announceTierUp(killer, before, kd.tier());
-                }
+                int gain = Math.max(1, plugin.getConfig().getInt("kill-tier-gain", 1));
+                kd.setTier(Math.min(plugin.maxTier(), before + gain));
+                if (kd.tier() != before) announceTierUp(killer, before, kd.tier());
             }
         }
         if (newVictim != beforeVictim) {
-            plugin.items().updateMaces(victim, vd);
-            plugin.msg(victim, "Tier decreased: &c+" + beforeVictim + " &7-> &e+" + newVictim);
+            plugin.msg(victim, "Bloodlust decreased: &cT" + beforeVictim + " &7-> &eT" + newVictim);
         }
         plugin.data().save();
     }
 
     private void announceTierUp(Player killer, int from, int to) {
-        plugin.msg(killer, "Your Mace upgraded: &e+" + from + " &7-> &a+" + to);
-        killer.showTitle(Title.title(Txt.c("&6&lMACE UPGRADED"), Txt.c("&e+" + from + " &7-> &a&l+" + to),
+        plugin.msg(killer, "Bloodlust rises: &eT" + from + " &7-> &aT" + to);
+        killer.showTitle(Title.title(Txt.c("&4&lBLOODLUST"), Txt.c("&eT" + from + " &7-> &a&lT" + to),
                 Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1600), Duration.ofMillis(400))));
-        plugin.abilities().actionBar(killer, "&6Mace tier &e+" + from + " &7-> &a+" + to);
+        plugin.abilities().actionBar(killer, "&4Bloodlust &eT" + from + " &7-> &aT" + to);
         FxHelper.sound(killer.getLocation(), "entity.player.levelup", 1.0f, 1.2f);
-        FxHelper.sound(killer.getLocation(), "block.amethyst_block.chime", 1.0f, 1.4f);
         FxHelper.burst(killer.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 40, 0.5, 0.4);
-        if (to >= plugin.maxTier()) {
-            plugin.msg(killer, "&6Your ultimate is unlocked! &7Shift + Right-Click with your Mace.");
-        }
     }
 
-    // ---------------- soulbound protection ----------------
+    // ---------------- dropping and picking up ----------------
 
-    private boolean sb(ItemStack s) {
-        return plugin.items().isSoulbound(s);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent e) {
-        if (sb(e.getItemDrop().getItemStack())) {
+        Item entity = e.getItemDrop();
+        ItemStack st = entity.getItemStack();
+        if (!sb(st)) return;
+        Player p = e.getPlayer();
+        if (plugin.maces().validFor(st, p.getUniqueId())) {
+            plugin.maces().markDropped(entity);
+        } else {
+            entity.remove(); // not a registered mace
+        }
+        plugin.later(() -> plugin.syncMace(p));
+    }
+
+    /** Only players with a free Mace slot can pick up a registered, dropped Mace. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPickupCheck(EntityPickupItemEvent e) {
+        Item item = e.getItem();
+        if (!sb(item.getItemStack())) return;
+        if (!(e.getEntity() instanceof Player p)) {
             e.setCancelled(true);
-            plugin.abilities().actionBar(e.getPlayer(), "&cYour Soulbound Mace cannot be dropped.");
+            return;
+        }
+        if (!plugin.maces().validDropped(item.getItemStack())) {
+            e.setCancelled(true);
+            item.remove(); // stale / revoked mace
+            return;
+        }
+        if (plugin.maces().holdsAny(p)) {
+            e.setCancelled(true);
+            plugin.abilities().actionBar(p, "&cYou can only carry one Mace.");
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onItemSpawn(ItemSpawnEvent e) {
-        if (sb(e.getEntity().getItemStack())) e.setCancelled(true);
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPickup(EntityPickupItemEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return;
+        Item item = e.getItem();
+        if (!sb(item.getItemStack())) return;
+        plugin.maces().claim(p, item);
+        plugin.later(() -> plugin.syncMace(p));
     }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onHopperPickup(InventoryPickupItemEvent e) {
+        if (sb(e.getItem().getItemStack())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onHopperMove(InventoryMoveItemEvent e) {
+        if (sb(e.getItem())) e.setCancelled(true);
+    }
+
+    /** Stale Mace items from chunks that were unloaded when they decayed / were revoked. */
+    @EventHandler
+    public void onEntitiesLoad(EntitiesLoadEvent e) {
+        for (org.bukkit.entity.Entity en : e.getEntities()) {
+            if (en instanceof Item it) plugin.maces().purgeStaleEntity(it);
+        }
+    }
+
+    // ---------------- storage lock ----------------
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntityInteract(PlayerInteractEntityEvent e) {
@@ -177,17 +236,17 @@ public class CoreListener implements Listener {
         if (sb(hand)) e.setCancelled(true);
     }
 
+    /** Any slot of the top inventory (chests, ender chest, hoppers, workstations, horses, ...). */
     private boolean isForeignSlot(InventoryView view, int raw) {
-        int top = view.getTopInventory().getSize();
-        if (raw < 0 || raw >= top) return false;
-        InventoryType t = view.getTopInventory().getType();
-        if (t == InventoryType.CRAFTING) return raw <= 4; // crafting grid + result only
-        return !WORKSTATIONS.contains(t);
+        return raw >= 0 && raw < view.getTopInventory().getSize();
     }
 
     private boolean shiftWouldStore(InventoryView view) {
-        InventoryType t = view.getTopInventory().getType();
-        return t != InventoryType.CRAFTING && !WORKSTATIONS.contains(t);
+        return view.getTopInventory().getType() != InventoryType.CRAFTING;
+    }
+
+    private boolean isBundle(ItemStack s) {
+        return s != null && s.getType() != Material.AIR && s.getType().name().endsWith("BUNDLE");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -207,12 +266,15 @@ public class CoreListener implements Listener {
                 && sb(p.getInventory().getItem(e.getHotbarButton()))) cancel = true;
         if (foreign && click == ClickType.SWAP_OFFHAND && sb(p.getInventory().getItemInOffHand())) cancel = true;
         if (e.isShiftClick() && raw >= view.getTopInventory().getSize() && sb(current) && shiftWouldStore(view)) cancel = true;
-        if (raw == -999 && sb(cursor)) cancel = true; // click outside the window would drop it
-        if ((click == ClickType.DROP || click == ClickType.CONTROL_DROP) && sb(current)) cancel = true;
+        // bundles: neither direction
+        if (sb(cursor) && isBundle(current)) cancel = true;
+        if (isBundle(cursor) && sb(current)) cancel = true;
+        if (click == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0 && isBundle(current)
+                && sb(p.getInventory().getItem(e.getHotbarButton()))) cancel = true;
 
         if (cancel) {
             e.setCancelled(true);
-            plugin.abilities().actionBar(p, "&cYour Soulbound Mace must stay in your own inventory.");
+            plugin.abilities().actionBar(p, "&cA Mace must stay in your own inventory.");
         }
     }
 
@@ -226,5 +288,4 @@ public class CoreListener implements Listener {
             }
         }
     }
-
 }

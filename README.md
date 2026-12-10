@@ -5,13 +5,17 @@ Paper / Purpur **1.21.11**, Java 21. Package `com.macesmp.plugin`.
 Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github/workflows/build.yml`).
 
 ## What it does
-- Soulbound Mace per player with one of 7 abilities (Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast).
-- Tiers +1..+5 (start +3). PvP kill +1, death -1. Damage scales per tier. Ultimates unlock at +5 via **Shift + Right-Click** (no smash needed).
-- Global Netherite cap (only Tank can wear it; Tank diamond armor becomes netherite and reverts to diamond when removed or when the ability changes).
-- Global spear lunge limiter: 1 lunge / 30s, Spear ability 3 / 30s, unlimited during the Spear ultimate.
-- `/trust`, `/untrust`, `/cooldown`, `/macesmp <gui|help|setability|settier|give|reload>`.
-- Crash-safe `players.yml` (immediate saves, 60s autosave, atomic writes, save on quit and disable).
-- Craftable Ability Reroll and Mace Upgrade items (recipes in `config.yml`).
+- **Only 12 Maces exist on the server**, one per ability (Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast, Vampire, Anchor, Stonewall, Sovereign, Cursed Domain).
+- Admins place a single-use **forge** with `/macesmp forge <ability>`: a pedestal built from vanilla blocks with a floating Mace and a hologram of the recipe. Right-click it holding the ingredients (recipes in `config.yml`, exact amounts are taken from stacks). The forge disappears and the server is told a powerful weapon was forged (ability not revealed).
+- A Mace only works while it is **anywhere in the holder's own inventory** (passive and ultimate, from tier 1). Ultimate: **Shift + Right-Click** with the Mace in hand.
+- One Mace per player. It cannot go into chests, ender chests, barrels, shulkers, hoppers, item frames, armor stands or bundles.
+- Dropping it (or dying, even with keepInventory) leaves an **invulnerable item with a live 60s countdown**. Nobody picks it up -> it is deleted and the server is told it decayed. A killer can pick it up.
+- **Bloodlust** (per player, saved): start T1, +1 per player kill while carrying a Mace (max T5), -1 on death (min T1). Scales damage and tier based ability values. `/macesmp settier <player> <1-5>`.
+- Maces are Density II, Wind Burst I, unbreakable, and cannot be enchanted, disenchanted, renamed, repaired or modified.
+- `/macesmp holders` (admin GUI) / `/macesmp status`: state of every Mace, holder, last online time, decay timer.
+- Global Netherite cap (only Tank wears netherite), global spear lunge limiter (1 lunge / 30s, Spear ability 3 / 30s), `/trust`, `/untrust`, `/cooldown`.
+- **Rollback safe (InventoryRollbackPlus etc.)**: every Mace has a unique id checked against `maces.yml`. Restored duplicates, decayed or already claimed Maces are removed from inventories, cursors and ender chests (on join and every 0.5s). A restore that deletes a holder's Mace releases it after a short grace period so no phantom owner remains.
+- Crash-safe `players.yml`, `maces.yml` and `forges.yml` (atomic writes).
 
 ## Abilities
 Obtainable (join + reroll): Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast, Vampire, **Anchor**, **Stonewall**.

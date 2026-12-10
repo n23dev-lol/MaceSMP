@@ -3,7 +3,6 @@
 # ============================================================
 
 # ---------------- Tiers ----------------
-start-tier: 3
 min-tier: 1
 max-tier: 5
 # Damage multiplier added per tier above +1 when hitting with a Soulbound Mace
@@ -17,10 +16,7 @@ autosave-ticks: 1200
 
 # ---------------- Soulbound Mace ----------------
 # The Mace can never be enchanted (table, anvil, commands); stray enchantments are stripped.
-mace-enchants-blocked: true
 # Wind Burst is added automatically from this tier upward.
-wind-burst-min-tier: 4
-wind-burst-level: 1
 
 # ---------------- Armor ----------------
 tank-armor-durability-reduction: 0.30
@@ -35,31 +31,8 @@ spear-require-lunge-enchant: true
 
 # ---------------- Mace Upgrade item ----------------
 # Dropped upgrade items cannot be destroyed by explosions, fire, lava, cacti, etc.
-upgrade-item-indestructible: true
-upgrade-item-never-despawns: false
 
 # ---------------- Custom items ----------------
-items:
-  reroll:
-    material: ECHO_SHARD
-    name: "&d&lAbility Reroll"
-    recipe:
-      shape: ["ODO", "DED", "ODO"]
-      ingredients:
-        O: OBSIDIAN
-        D: DIAMOND
-        E: ENDER_EYE
-  upgrade:
-    material: AMETHYST_SHARD
-    name: "&6&lMace Upgrade &7(+1 Tier)"
-    recipe:
-      shape: ["DND", "NSN", "DND"]
-      ingredients:
-        D: DIAMOND_BLOCK
-        N: NETHERITE_INGOT
-        S: NETHER_STAR
-
-# ---------------- Abilities ----------------
 abilities:
   spear:
     ult-cooldown: 100
@@ -191,9 +164,79 @@ abilities:
 
 # ---------------- Kill rewards ----------------
 # A player already at max tier who kills someone makes the victim drop a Mace Upgrade item.
-max-tier-kill-drops-upgrade: true
 
 # ---------------- Messages ----------------
+# ---------------- 12 unique Maces ----------------
+mace:
+  decay-seconds: 60        # a dropped Mace is deleted after this long if nobody picks it up
+  density-level: 2
+  wind-burst-level: 1
+
+# Single-use forges: /macesmp forge <ability>. Material: amount, taken from the player's inventory.
+# Vanilla materials only. Edit freely, then /macesmp reload (holograms update too).
+forge:
+  recipes:
+    spear:
+      TRIDENT: 1
+      NETHERITE_INGOT: 8
+      PHANTOM_MEMBRANE: 32
+      NETHER_STAR: 1
+    teleport:
+      ENDER_EYE: 32
+      ENDER_PEARL: 48
+      DRAGON_BREATH: 8
+      NETHER_STAR: 1
+    shieldbreaker:
+      SHIELD: 1
+      NETHERITE_INGOT: 8
+      IRON_BLOCK: 32
+      NETHER_STAR: 1
+    tomahawk:
+      NETHERITE_AXE: 1
+      IRON_BLOCK: 32
+      GOLD_BLOCK: 16
+      NETHER_STAR: 1
+    tank:
+      NETHERITE_BLOCK: 4
+      IRON_BLOCK: 64
+      ENCHANTED_GOLDEN_APPLE: 4
+      NETHER_STAR: 1
+    thunder:
+      LIGHTNING_ROD: 16
+      COPPER_BLOCK: 64
+      TRIDENT: 1
+      NETHER_STAR: 1
+    blast:
+      TNT: 64
+      MAGMA_CREAM: 64
+      BLAZE_ROD: 32
+      NETHER_STAR: 1
+    vampire:
+      REDSTONE_BLOCK: 64
+      GHAST_TEAR: 8
+      SPIDER_EYE: 32
+      NETHER_STAR: 1
+    anchor:
+      ANVIL: 8
+      IRON_BLOCK: 48
+      OBSIDIAN: 32
+      NETHER_STAR: 1
+    stonewall:
+      DEEPSLATE_BRICKS: 64
+      STONE_BRICKS: 64
+      NETHERITE_INGOT: 4
+      NETHER_STAR: 1
+    sovereign:
+      CLOCK: 16
+      ECHO_SHARD: 16
+      NETHERITE_BLOCK: 2
+      NETHER_STAR: 3
+    cursed_domain:
+      WITHER_SKELETON_SKULL: 8
+      SOUL_SAND: 64
+      NETHERITE_BLOCK: 2
+      NETHER_STAR: 3
+
 messages:
   prefix: "&8[&6MaceSMP&8] &7"
   no-permission: "&cYou do not have permission."

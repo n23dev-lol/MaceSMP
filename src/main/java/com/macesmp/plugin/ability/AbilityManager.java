@@ -140,10 +140,7 @@ public class AbilityManager {
     public boolean tryActivateUltimate(Player p) {
         PlayerData pd = plugin.pd(p);
         MaceAbility ability = abilities.get(pd.ability());
-        if (pd.tier() < plugin.maxTier()) {
-            actionBar(p, "&cUltimate unlocks at tier +" + plugin.maxTier());
-            return false;
-        }
+        if (ability == null) return false; // no valid Mace in the inventory
         if (isSilenced(p)) {
             actionBar(p, "&5Your ultimate is sealed by a Cursed Domain!");
             return false;
@@ -207,7 +204,17 @@ public class AbilityManager {
             if (p.isDead()) continue;
             PlayerData pd = plugin.data().get(p.getUniqueId());
             if (pd == null) continue;
+
+            if (tickCounter % 5 == 0) {
+                plugin.syncMace(p);   // validates the Mace against the registry, sets/clears the ability
+                ArmorUtil.enforce(plugin, p);
+            }
             MaceAbility ability = abilities.get(pd.ability());
+            if (ability == null) {
+                // no valid Mace in the inventory: nothing is active
+                if (ultActiveEnd.containsKey(p.getUniqueId())) endUltimate(p, false);
+                continue;
+            }
 
             boolean active = ultActiveEnd.containsKey(p.getUniqueId()) && !isSilenced(p);
             if (ultActiveEnd.getOrDefault(p.getUniqueId(), Long.MAX_VALUE) <= now) {
@@ -219,13 +226,7 @@ public class AbilityManager {
             } catch (RuntimeException ex) {
                 plugin.getLogger().warning("Ability tick error (" + pd.ability() + "): " + ex);
             }
-
-            if (tickCounter % 5 == 0) {
-                ArmorUtil.enforce(plugin, p);
-                plugin.items().ensureMace(p, pd);
-                plugin.items().sanitizeMaces(p, pd);
-                sendStatus(p, pd, ability);
-            }
+            if (tickCounter % 5 == 0) sendStatus(p, pd, ability);
         }
     }
 
@@ -234,10 +235,8 @@ public class AbilityManager {
         if (!plugin.items().isSoulbound(p.getInventory().getItemInMainHand())) return;
         StringBuilder sb = new StringBuilder();
         sb.append(pd.ability().color()).append("&l").append(pd.ability().display())
-                .append(" &8[&e+").append(pd.tier()).append("&8] &8| ");
-        if (pd.tier() < plugin.maxTier()) {
-            sb.append("&7Ult: &clocked");
-        } else if (isUltActive(p)) {
+                .append(" &8[&4T").append(pd.tier()).append("&8] &8| ");
+        if (isUltActive(p)) {
             sb.append("&aULT ACTIVE &f").append((ultActiveRemainingMs(p) + 999) / 1000).append("s");
         } else if (ultRemainingMs(p) > 0) {
             sb.append("&7Ult: &c").append((ultRemainingMs(p) + 999) / 1000).append("s");

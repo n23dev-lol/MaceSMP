@@ -48,11 +48,13 @@ public class CooldownCommand implements CommandExecutor, TabCompleter {
         }
         PlayerData pd = plugin.pd(p);
         MaceAbility ability = plugin.abilities().of(p);
-        plugin.msg(p, pd.ability().color() + "&l" + pd.ability().display() + " &8[&e+" + pd.tier() + "&8]");
+        if (pd.ability() == null) {
+            plugin.msg(p, "&7You do not carry a Mace. Bloodlust: &4T" + pd.tier());
+            return true;
+        }
+        plugin.msg(p, pd.ability().color() + "&l" + pd.ability().display() + " &8[&4T" + pd.tier() + "&8]");
         String ult;
-        if (pd.tier() < plugin.maxTier()) {
-            ult = "&cLocked (needs +" + plugin.maxTier() + ")";
-        } else if (plugin.abilities().isUltActive(p)) {
+        if (plugin.abilities().isUltActive(p)) {
             ult = "&aACTIVE &f" + (plugin.abilities().ultActiveRemainingMs(p) + 999) / 1000 + "s";
         } else if (plugin.abilities().ultRemainingMs(p) > 0) {
             ult = "&c" + (plugin.abilities().ultRemainingMs(p) + 999) / 1000 + "s";

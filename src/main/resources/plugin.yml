@@ -3,12 +3,12 @@ version: '${project.version}'
 main: com.macesmp.plugin.MaceSMPPlugin
 api-version: '1.21'
 author: MaceSMP
-description: Mace SMP with 7 abilities, tiers and +5 ultimates.
-softdepend: [LungeCooldown]
+description: Mace SMP with 12 unique Maces, forges and Bloodlust.
+softdepend: [LungeCooldown, InventoryRollbackPlus]
 commands:
   macesmp:
     description: MaceSMP main command.
-    usage: /macesmp <gui|help|setability|settier|give|reload>
+    usage: /macesmp <forge|holders|status|give|settier|reload>
     aliases: [mace]
   trust:
     description: Manage your trusted players.
@@ -22,7 +22,7 @@ commands:
     aliases: [cd]
 permissions:
   macesmp.use:
-    description: Use the MaceSMP GUI and cooldown command.
+    description: Use the cooldown command.
     default: true
   macesmp.trust:
     description: Use /trust.

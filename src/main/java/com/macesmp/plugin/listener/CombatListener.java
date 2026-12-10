@@ -50,7 +50,7 @@ public class CombatListener implements Listener {
         boolean soulbound = plugin.items().isSoulbound(hand);
 
         // tier scaling (+1 = vanilla)
-        if (soulbound) {
+        if (soulbound && ad.ability() != null) {
             double bonus = plugin.getConfig().getDouble("damage-bonus-per-tier", 0.05) * (ad.tier() - 1);
             if (bonus > 0) e.setDamage(e.getDamage() * (1.0 + bonus));
         }
