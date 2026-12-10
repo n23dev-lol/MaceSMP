@@ -126,6 +126,25 @@ abilities:
     ult-lifesteal-percent: 25       # % of final damage healed during Crimson Feast
     ult-heal-cap-per-hit: 4.0
     ult-max-absorption: 8.0         # absorption cap (8 = 4 hearts)
+  anchor:
+    passive-radius: 6.0
+    launch-threshold: 0.5            # upward velocity above this is cancelled (wind charge boosts)
+    passive-knockback-multiplier: 1.0 # 1.0 = horizontal knockback untouched
+    slowness-seconds: 3
+    slowness-amplifier: 0
+    disable-elytra-near: false       # true = enemies near an Anchor cannot glide
+    ult-cooldown: 120
+    ult-duration: 6
+    ult-radius: 12.0
+    ult-pull-down-speed: 1.0
+    ult-jump-block-amplifier: 128    # Jump Boost 128 = cannot jump
+  stonewall:
+    smash-damage-reduction-percent: 35
+    ult-cooldown: 130
+    ult-duration: 8
+    ult-radius: 8.0
+    ult-ring-height: 3
+    block-wind-charges: true
   sovereign:
     passive-radius: 5.5
     passive-slowness-amplifier: 0   # 0 = Slowness I

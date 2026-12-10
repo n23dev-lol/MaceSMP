@@ -39,8 +39,8 @@ public class MaceGui implements Listener {
         }
     }
 
-    private static final int[] ABILITY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 22, 30, 32};
-    private static final int[] ADMIN_ABILITY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21};
+    private static final int[] ABILITY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 30, 32};
+    private static final int[] ADMIN_ABILITY_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23};
 
     private final MaceSMPPlugin plugin;
 

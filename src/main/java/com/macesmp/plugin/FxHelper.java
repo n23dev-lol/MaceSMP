@@ -76,6 +76,12 @@ public final class FxHelper {
         w.spawnParticle(particle, loc, count, spread, spread, spread, speed);
     }
 
+    public static void burst(Location loc, Particle particle, int count, double spread, double speed, Object data) {
+        World w = loc.getWorld();
+        if (w == null) return;
+        w.spawnParticle(particle, loc, count, spread, spread, spread, speed, data);
+    }
+
     /** Smash impact, shared by all abilities. */
     public static void smashImpact(Location loc) {
         burst(loc, Particle.CRIT, 25, 0.5, 0.3);
@@ -124,6 +130,14 @@ public final class FxHelper {
                 burst(loc, Particle.CLOUD, 15, 0.3, 0.1);
                 sound(loc, "item.trident.riptide_3", 0.8f, 1.0f);
             }
+            case ANCHOR -> {
+                burst(loc.clone().add(0, 0.5, 0), Particle.CLOUD, 15, 0.3, 0.05);
+                sound(loc, "block.anvil.land", 0.6f, 0.6f);
+            }
+            case STONEWALL -> {
+                burst(loc.clone().add(0, 1, 0), Particle.CRIT, 15, 0.3, 0.1);
+                sound(loc, "block.stone.break", 0.8f, 0.7f);
+            }
             case VAMPIRE -> {
                 burst(loc.clone().add(0, 1, 0), Particle.DAMAGE_INDICATOR, 12, 0.3, 0.1);
                 sound(loc, "entity.vex.charge", 0.6f, 0.8f);
@@ -154,6 +168,8 @@ public final class FxHelper {
             case TANK -> { burst(l.clone().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 60, 0.6, 0.4); sound(l, "item.totem.use", 0.8f, 0.8f); }
             case THUNDER -> { sound(l, "entity.lightning_bolt.thunder", 1.2f, 0.8f); burst(l.clone().add(0, 1, 0), Particle.ELECTRIC_SPARK, 80, 0.7, 0.5); }
             case BLAST -> { sound(l, "entity.generic.explode", 0.8f, 0.7f); burst(l.clone().add(0, 1, 0), Particle.EXPLOSION, 4, 0.8, 0); }
+            case ANCHOR -> { burst(l.clone().add(0, 0.3, 0), Particle.CLOUD, 40, 0.8, 0.05); sound(l, "block.anvil.land", 1.2f, 0.5f); }
+            case STONEWALL -> { burst(l.clone().add(0, 1, 0), Particle.CRIT, 40, 0.7, 0.2); sound(l, "block.stone.break", 1.2f, 0.5f); }
             case VAMPIRE -> { burst(l.clone().add(0, 1, 0), Particle.DAMAGE_INDICATOR, 40, 0.6, 0.2); sound(l, "entity.vex.charge", 1.0f, 0.5f); }
             case SOVEREIGN -> { burst(l.clone().add(0, 1, 0), Particle.REVERSE_PORTAL, 80, 0.6, 0.5); sound(l, "block.bell.use", 1.2f, 0.5f); }
             case CURSED_DOMAIN -> { burst(l.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 60, 0.7, 0.1); sound(l, "entity.wither.spawn", 1.0f, 0.6f); }

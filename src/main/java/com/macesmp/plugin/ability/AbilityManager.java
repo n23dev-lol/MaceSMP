@@ -38,6 +38,12 @@ public class AbilityManager {
         abilities.put(AbilityType.THUNDER, new ThunderAbility(plugin));
         abilities.put(AbilityType.BLAST, new BlastAbility(plugin));
         abilities.put(AbilityType.VAMPIRE, new VampireAbility(plugin));
+        this.anchor = new AnchorAbility(plugin);
+        this.stonewall = new StonewallAbility(plugin);
+        abilities.put(AbilityType.ANCHOR, anchor);
+        abilities.put(AbilityType.STONEWALL, stonewall);
+        Bukkit.getPluginManager().registerEvents(anchor, plugin);
+        Bukkit.getPluginManager().registerEvents(stonewall, plugin);
         this.sovereign = new SovereignAbility(plugin);
         this.domain = new CursedDomainAbility(plugin);
         abilities.put(AbilityType.SOVEREIGN, sovereign);
@@ -46,10 +52,17 @@ public class AbilityManager {
         Bukkit.getPluginManager().registerEvents(domain, plugin);
     }
 
+    private final AnchorAbility anchor;
+    private final StonewallAbility stonewall;
     private final SovereignAbility sovereign;
     private final CursedDomainAbility domain;
 
     public SovereignAbility sovereign() { return sovereign; }
+
+    /** Inside an Anchor gravity field or a Stonewall ring: no fall distance, so no mace smash. */
+    public boolean fallLocked(Player p) {
+        return anchor.inField(p) || stonewall.inRing(p);
+    }
     public CursedDomainAbility domain() { return domain; }
 
     /** Trapped inside a Cursed Domain: ultimates and active triggers are sealed. */

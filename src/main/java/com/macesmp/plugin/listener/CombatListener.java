@@ -42,6 +42,10 @@ public class CombatListener implements Listener {
         if (ad == null) return;
 
         boolean smash = cause == DamageCause.ENTITY_ATTACK && isSmash(attacker);
+        if (plugin.abilities().fallLocked(attacker)) {
+            attacker.setFallDistance(0f); // Anchor field / Stonewall ring: no smash bonus
+            smash = false;
+        }
         ItemStack hand = attacker.getInventory().getItemInMainHand();
         boolean soulbound = plugin.items().isSoulbound(hand);
 

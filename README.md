@@ -14,7 +14,9 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 - Craftable Ability Reroll and Mace Upgrade items (recipes in `config.yml`).
 
 ## Abilities
-Obtainable (join + reroll): Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast, **Vampire**.
+Obtainable (join + reroll): Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast, Vampire, **Anchor**, **Stonewall**.
+
+Anchor and Stonewall counter mace play: Anchor cancels wind charge boosts and pulls enemies to the ground, Stonewall resists smashes and removes fall distance inside its ring. To make either one special/admin-only, change its `obtainable` flag in `AbilityType.java` to `false`.
 Special / unobtainable (admin only via `/macesmp setability <player> <ability>` or the admin GUI): **Sovereign** (alias `time`) and **Cursed Domain** (alias `domain`). Holders of a special ability cannot reroll it away.
 
 ## Lunge limits with LungeCooldown
