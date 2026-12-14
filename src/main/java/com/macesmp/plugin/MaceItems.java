@@ -66,6 +66,10 @@ public class MaceItems {
         return it;
     }
 
+    private boolean customModels() {
+        return plugin.getConfig().getBoolean("resource-pack.custom-models", true);
+    }
+
     private Enchantment density() {
         return Registry.ENCHANTMENT.get(NamespacedKey.minecraft("density"));
     }
@@ -101,6 +105,8 @@ public class MaceItems {
         lore.add("&cDrops on death. Decays 60s after it hits the ground.");
         meta.lore(Txt.lore(lore));
         meta.setUnbreakable(true);
+        // custom texture from the MaceSMP resource pack: macesmp:<ability>
+        meta.setItemModel(customModels() ? new NamespacedKey("macesmp", a.key()) : null);
         for (Enchantment en : new ArrayList<>(meta.getEnchants().keySet())) meta.removeEnchant(en);
         Enchantment d = density();
         Enchantment w = windBurst();
@@ -114,6 +120,12 @@ public class MaceItems {
         ItemMeta meta = it.getItemMeta();
         if (meta == null) return false;
         if (!meta.isUnbreakable()) return true;
+        AbilityType a = maceAbility(it);
+        if (a != null) {
+            NamespacedKey have = meta.hasItemModel() ? meta.getItemModel() : null;
+            NamespacedKey want = customModels() ? new NamespacedKey("macesmp", a.key()) : null;
+            if (!java.util.Objects.equals(have, want)) return true;
+        }
         Map<Enchantment, Integer> have = meta.getEnchants();
         Enchantment d = density();
         Enchantment w = windBurst();

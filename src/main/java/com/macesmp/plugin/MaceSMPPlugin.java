@@ -119,6 +119,27 @@ public class MaceSMPPlugin extends JavaPlugin {
         to.sendMessage(Txt.c(prefix() + text));
     }
 
+    /** Sends the MaceSMP resource pack (config resource-pack.*) to a player. */
+    public void sendPack(Player p) {
+        if (!getConfig().getBoolean("resource-pack.send-on-join", true)) return;
+        String url = getConfig().getString("resource-pack.url", "");
+        if (url == null || url.isBlank()) return;
+        byte[] hash = null;
+        String sha = getConfig().getString("resource-pack.sha1", "");
+        if (sha != null && sha.trim().length() == 40) {
+            try {
+                String h = sha.trim();
+                hash = new byte[20];
+                for (int i = 0; i < 20; i++) hash[i] = (byte) Integer.parseInt(h.substring(i * 2, i * 2 + 2), 16);
+            } catch (NumberFormatException ex) {
+                hash = null;
+            }
+        }
+        String prompt = getConfig().getString("resource-pack.prompt", "");
+        p.setResourcePack(url, hash, prompt == null || prompt.isEmpty() ? null : Txt.c(prompt),
+                getConfig().getBoolean("resource-pack.force", false));
+    }
+
     public void later(Runnable r) {
         Bukkit.getScheduler().runTask(this, r);
     }

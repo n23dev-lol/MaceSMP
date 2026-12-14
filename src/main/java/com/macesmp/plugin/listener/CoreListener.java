@@ -60,6 +60,7 @@ public class CoreListener implements Listener {
             plugin.syncMace(p); // purges restored / duplicated / revoked maces
             ArmorUtil.enforce(plugin, p);
             plugin.spear().sync(p);
+            plugin.sendPack(p);
         });
     }
 
