@@ -16,7 +16,7 @@ autosave-ticks: 1200
 
 # ---------------- Soulbound Mace ----------------
 # The Mace can never be enchanted (table, anvil, commands); stray enchantments are stripped.
-# Wind Burst is added automatically from this tier upward.
+# Density is always applied. Wind Burst can be switched on or off under "mace:" below.
 
 # ---------------- Armor ----------------
 tank-armor-durability-reduction: 0.30
@@ -52,7 +52,6 @@ abilities:
     shield-cooldown-increase-percent: 55
     base-shield-disable-ticks: 100
     own-cooldown-reduction-percent: 40
-    break-with-any-weapon: true     # swords (and anything else) break shields, no axe needed
     ult-cooldown: 100
     ult-duration: 15
     ult-radius: 20.0
@@ -170,7 +169,8 @@ abilities:
 mace:
   decay-seconds: 60        # a dropped Mace is deleted after this long if nobody picks it up
   density-level: 2
-  wind-burst-level: 1
+  wind-burst-enabled: true # true = Maces have Wind Burst, false = no Wind Burst
+  wind-burst-level: 1      # only used when wind-burst-enabled is true
 
 # Ritual: after right-clicking the forge the crafter must survive and stay near it.
 # Coordinates and the crafter's name are shown to everyone (the ability is never revealed).

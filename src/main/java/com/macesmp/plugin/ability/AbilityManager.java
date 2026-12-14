@@ -32,7 +32,9 @@ public class AbilityManager {
         this.plugin = plugin;
         abilities.put(AbilityType.SPEAR, new SpearAbility(plugin));
         abilities.put(AbilityType.TELEPORT, new TeleportAbility(plugin));
-        abilities.put(AbilityType.SHIELDBREAKER, new ShieldBreakerAbility(plugin));
+        ShieldBreakerAbility shieldBreaker = new ShieldBreakerAbility(plugin);
+        abilities.put(AbilityType.SHIELDBREAKER, shieldBreaker);
+        Bukkit.getPluginManager().registerEvents(shieldBreaker, plugin);
         abilities.put(AbilityType.TOMAHAWK, new TomahawkAbility(plugin));
         abilities.put(AbilityType.TANK, new TankAbility(plugin));
         abilities.put(AbilityType.THUNDER, new ThunderAbility(plugin));
