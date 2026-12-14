@@ -12,7 +12,7 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 - One Mace per player. It cannot go into chests, ender chests, barrels, shulkers, hoppers, item frames, armor stands or bundles.
 - Dropping it (or dying, even with keepInventory) leaves an **invulnerable item with a live 60s countdown**. Nobody picks it up -> it is deleted and the server is told it decayed. A killer can pick it up.
 - **Bloodlust** (per player, saved): start T1, +1 per player kill while carrying a Mace (max T5), -1 on death (min T1). Scales damage and tier based ability values. `/macesmp settier <player> <1-5>`.
-- **Texture pack:** each mace has its own texture (repo `MaceSMPTexturePack`, published as release `pack-latest`). The plugin sends it on join (`resource-pack.*` in `config.yml`) and gives each mace the item model `macesmp:<ability>`.
+- **Texture pack:** lives in `resourcepack/` in this repo. The GitHub Action builds it together with the jar and publishes both in the release `latest` (jar + `MaceSMP-pack.zip`), so the pack always matches the plugin. The plugin sends it on join (`resource-pack.*` in `config.yml`), gives each mace the item model `macesmp:<ability>`, and reports load failures to the player and console. `/macesmp pack` resends it.
 - Maces are Density II, Wind Burst I (turn off with `mace.wind-burst-enabled: false`), unbreakable, and cannot be enchanted, disenchanted, renamed, repaired or modified.
 - `/macesmp holders` (admin GUI) / `/macesmp status`: state of every Mace, holder, last online time, decay timer.
 - Global Netherite cap (only Tank wears netherite), global spear lunge limiter (1 lunge / 30s, Spear ability 3 / 30s), `/trust`, `/untrust`, `/cooldown`.

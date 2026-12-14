@@ -166,12 +166,12 @@ abilities:
 
 # ---------------- Messages ----------------
 # ---------------- Texture pack ----------------
-# Pack repo: https://github.com/n23dev-lol/MaceSMPTexturePack (built into the release below on every push).
+# The pack lives in this repo (resourcepack/) and is built with the jar into the GitHub release "latest".
 resource-pack:
   custom-models: true     # maces use the macesmp:<ability> item models from the pack
                           # (players without the pack see a missing-texture cube, so keep force or tell them to accept it)
   send-on-join: true
-  url: "https://github.com/n23dev-lol/MaceSMPTexturePack/releases/download/pack-latest/MaceSMP-pack.zip"
+  url: "https://github.com/n23dev-lol/MaceSMP/releases/download/latest/MaceSMP-pack.zip"
   sha1: ""                # optional: SHA-1 from the release notes, lets clients cache the pack
   force: false            # true = players who decline the pack are kicked
   prompt: "&6MaceSMP texture pack for the unique Maces"

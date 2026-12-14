@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class MaceCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> ADMIN_SUBS = List.of("forge", "holders", "status", "give", "settier", "reload");
+    private static final List<String> ADMIN_SUBS = List.of("forge", "holders", "status", "give", "settier", "pack", "reload");
 
     private final MaceSMPPlugin plugin;
     private final MaceGui gui;
@@ -100,6 +100,16 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
                 plugin.msg(sender, "Set " + t.getName() + "'s Bloodlust to &4T" + tier + "&7.");
                 plugin.msg(t, "Your Bloodlust is now &4T" + tier + "&7.");
             }
+            case "pack" -> {
+                if (!admin(sender)) return true;
+                plugin.msg(sender, "Pack url: &f" + plugin.getConfig().getString("resource-pack.url", "(none)"));
+                plugin.msg(sender, "Custom models: &f" + plugin.getConfig().getBoolean("resource-pack.custom-models", true)
+                        + "&7, send on join: &f" + plugin.getConfig().getBoolean("resource-pack.send-on-join", true));
+                if (sender instanceof Player p) {
+                    plugin.sendPack(p);
+                    plugin.msg(sender, "Pack sent to you again. Failures are reported here and in the console.");
+                }
+            }
             case "reload" -> {
                 if (!admin(sender)) return true;
                 plugin.reload();
@@ -164,6 +174,7 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
             s.sendMessage(Txt.c("&c/macesmp status &7- same overview in chat"));
             s.sendMessage(Txt.c("&c/macesmp give <player> <ability> &7- issue a mace that does not exist yet"));
             s.sendMessage(Txt.c("&c/macesmp settier <player> <1-5> &7- set Bloodlust"));
+            s.sendMessage(Txt.c("&c/macesmp pack &7- resend the texture pack to yourself and show its settings"));
             s.sendMessage(Txt.c("&c/macesmp reload"));
         }
     }

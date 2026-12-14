@@ -56,6 +56,7 @@ public class MaceSMPPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new ItemListener(this), this);
         Bukkit.getPluginManager().registerEvents(new com.macesmp.plugin.listener.RulesListener(this), this);
         Bukkit.getPluginManager().registerEvents(forges, this);
+        Bukkit.getPluginManager().registerEvents(new com.macesmp.plugin.listener.PackListener(this), this);
         Bukkit.getScheduler().runTaskTimer(this, registry::tick, 20L, 10L);
         MaceGui gui = new MaceGui(this);
         Bukkit.getPluginManager().registerEvents(gui, this);
