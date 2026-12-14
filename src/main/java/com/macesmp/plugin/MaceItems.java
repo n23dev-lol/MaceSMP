@@ -70,9 +70,7 @@ public class MaceItems {
         return Registry.ENCHANTMENT.get(NamespacedKey.minecraft("density"));
     }
 
-    /** Null when Wind Burst is turned off in the config, so it is neither added nor expected. */
     private Enchantment windBurst() {
-        if (!plugin.getConfig().getBoolean("mace.wind-burst-enabled", true)) return null;
         return Registry.ENCHANTMENT.get(NamespacedKey.minecraft("wind_burst"));
     }
 
@@ -84,7 +82,7 @@ public class MaceItems {
         return Math.max(1, plugin.getConfig().getInt("mace.wind-burst-level", 1));
     }
 
-    /** Name, lore, unbreakable flag and the fixed enchants (Density, plus Wind Burst if enabled). */
+    /** Name, lore, unbreakable flag and the fixed enchants (Density II, Wind Burst I). */
     public void applyMeta(ItemStack it, AbilityType a) {
         ItemMeta meta = it.getItemMeta();
         if (meta == null) return;

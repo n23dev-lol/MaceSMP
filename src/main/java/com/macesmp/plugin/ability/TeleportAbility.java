@@ -96,9 +96,9 @@ public class TeleportAbility extends MaceAbility {
             tell(p, "&cYou cannot teleport right now.");
             return false;
         }
-        LivingEntity target = findTarget(p, cfgD("ult-range", 40.0), e -> e instanceof Player);
+        LivingEntity target = findTarget(p, cfgD("ult-range", 40.0));
         if (target == null) {
-            tell(p, "&cNo player in range.");
+            tell(p, "&cNo target in range.");
             return false;
         }
         if (!teleportAbove(p, target)) {
@@ -159,7 +159,7 @@ public class TeleportAbility extends MaceAbility {
                 target = le;
             }
         }
-        if (target == null) target = findTarget(p, range, e -> e instanceof Player);
+        if (target == null) target = findTarget(p, range);
         if (target != null && teleportAbove(p, target)) {
             ultTarget.put(id, target.getUniqueId());
             wasAirborne.put(id, true);

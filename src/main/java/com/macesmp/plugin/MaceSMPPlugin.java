@@ -83,6 +83,7 @@ public class MaceSMPPlugin extends JavaPlugin {
     public void onDisable() {
         if (autosaveTask != null) autosaveTask.cancel();
         if (abilities != null) abilities.shutdown();
+        if (forges != null) forges.shutdown();
         if (registry != null) registry.save();
         if (forges != null) forges.save();
         if (data != null) data.saveBlocking();

@@ -89,24 +89,19 @@ public abstract class MaceAbility {
 
     /** Marked (recently maced) target, else crosshair target, else nearest valid target. */
     protected LivingEntity findTarget(Player p, double range) {
-        return findTarget(p, range, e -> true);
-    }
-
-    /** Same search, limited to entities that also pass {@code filter}. */
-    protected LivingEntity findTarget(Player p, double range, java.util.function.Predicate<Entity> filter) {
         LivingEntity marked = plugin.abilities().markedTarget(p);
         if (marked != null && marked.getWorld().equals(p.getWorld())
                 && marked.getLocation().distanceSquared(p.getLocation()) <= range * range
-                && plugin.validTarget(p, marked) && filter.test(marked)) {
+                && plugin.validTarget(p, marked)) {
             return marked;
         }
         RayTraceResult ray = p.getWorld().rayTraceEntities(p.getEyeLocation(), p.getEyeLocation().getDirection(),
-                range, 1.0, e -> e instanceof LivingEntity && plugin.validTarget(p, e) && !e.equals(p) && filter.test(e));
+                range, 1.0, e -> e instanceof LivingEntity && plugin.validTarget(p, e) && !e.equals(p));
         if (ray != null && ray.getHitEntity() instanceof LivingEntity le) return le;
         LivingEntity best = null;
         double bestD = Double.MAX_VALUE;
         for (Entity e : p.getNearbyEntities(range, range, range)) {
-            if (!(e instanceof LivingEntity le) || !plugin.validTarget(p, e) || !filter.test(e)) continue;
+            if (!(e instanceof LivingEntity le) || !plugin.validTarget(p, e)) continue;
             double d = le.getLocation().distanceSquared(p.getLocation());
             if (d < bestD && d <= range * range) {
                 bestD = d;

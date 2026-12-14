@@ -31,7 +31,12 @@ import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.scheduler.BukkitTask;
+import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -65,6 +70,22 @@ public class ForgeManager implements Listener {
     private final File file;
     private final Map<AbilityType, Forge> forges = new EnumMap<>(AbilityType.class);
     private final Map<String, AbilityType> blockIndex = new HashMap<>();
+
+    /** The one ritual that can run at a time. */
+    private static final class Ritual {
+        AbilityType type;
+        java.util.UUID crafter;
+        String name;
+        long startMs;
+        long endMs;
+        Location center;
+        Map<Material, Integer> items;
+        BossBar bar;
+        BukkitTask task;
+        long lastEffect;
+    }
+
+    private Ritual ritual;
 
     public ForgeManager(MaceSMPPlugin plugin) {
         this.plugin = plugin;
@@ -274,7 +295,8 @@ public class ForgeManager implements Listener {
             Location c = new Location(f.world, f.x + 0.5, f.y + 4.6, f.z + 0.5);
             if (!f.world.isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4)) continue;
             for (Entity e : f.world.getNearbyEntities(c, 1, 2, 1)) {
-                if (e instanceof TextDisplay td && td.getScoreboardTags().contains(TAG)) {
+                if (e instanceof TextDisplay td && td.getScoreboardTags().contains(TAG)
+                        && !(ritual != null && ritual.type == en.getKey())) {
                     td.text(Txt.c(hologramText(en.getKey())));
                 }
             }
@@ -283,6 +305,7 @@ public class ForgeManager implements Listener {
 
     /** Removes the forge: blocks are restored to what was there before, displays are deleted. */
     public boolean removeForge(AbilityType t, boolean persist) {
+        if (ritual != null && ritual.type == t) endRitual(false, "the forge was removed");
         Forge f = forges.remove(t);
         if (f == null) return false;
         unindex(f);
@@ -350,6 +373,10 @@ public class ForgeManager implements Listener {
     }
 
     private void craft(Player p, AbilityType t) {
+        if (ritual != null) {
+            plugin.msg(p, ritual.type == t ? "&cA ritual is already in progress here." : "&cAnother ritual is already in progress.");
+            return;
+        }
         if (plugin.maces().exists(t)) {
             plugin.msg(p, "&cThis Mace already exists.");
             return;
@@ -378,18 +405,170 @@ public class ForgeManager implements Listener {
             return;
         }
         for (Map.Entry<Material, Integer> en : recipe.entrySet()) take(inv, en.getKey(), en.getValue());
+        startRitual(p, t, recipe);
+    }
 
-        ItemStack mace = plugin.maces().issue(t, p);
-        for (ItemStack left : inv.addItem(mace).values()) {
-            plugin.maces().dropAt(left, p.getLocation());
+    // ---------------- ritual ----------------
+
+    private int ritualSeconds() {
+        return Math.max(5, plugin.getConfig().getInt("ritual.duration-seconds", 900));
+    }
+
+    private double ritualRadius() {
+        return Math.max(2.0, plugin.getConfig().getDouble("ritual.radius", 10.0));
+    }
+
+    private String fmt(long secs) {
+        return String.format("%d:%02d", secs / 60, secs % 60);
+    }
+
+    private String coords(Location c) {
+        return c.getBlockX() + ", " + c.getBlockY() + ", " + c.getBlockZ() + " (" + c.getWorld().getName() + ")";
+    }
+
+    private void startRitual(Player p, AbilityType t, Map<Material, Integer> items) {
+        Forge f = forges.get(t);
+        Ritual r = new Ritual();
+        r.type = t;
+        r.crafter = p.getUniqueId();
+        r.name = p.getName();
+        r.items = new LinkedHashMap<>(items);
+        r.center = new Location(f.world, f.x + 0.5, f.y + 3.0, f.z + 0.5);
+        r.startMs = System.currentTimeMillis();
+        r.endMs = r.startMs + ritualSeconds() * 1000L;
+        r.bar = BossBar.bossBar(Txt.c(barTitle(r, ritualSeconds())), 1.0f, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
+        for (Player online : Bukkit.getOnlinePlayers()) online.showBossBar(r.bar);
+        ritual = r;
+        setHologram(t, "&4&lRitual in progress\n&7Defend the crafter, or steal the Mace!");
+        r.task = Bukkit.getScheduler().runTaskTimer(plugin, this::ritualTick, 20L, 20L);
+
+        boolean reveal = plugin.getConfig().getBoolean("ritual.reveal-coordinates", true);
+        Bukkit.broadcast(Txt.c("&4&l\u26a0 MACE RITUAL &8| &e" + r.name + " &7has begun a ritual"
+                + (reveal ? " at &c" + coords(r.center) : "") + "&7. They must hold out for &e" + fmt(ritualSeconds())
+                + "&7. Stop them and take the Mace!"));
+        plugin.msg(p, "&cStay within &e" + (int) ritualRadius() + " &cblocks of the forge for &e" + fmt(ritualSeconds()) + "&c!");
+        FxHelper.sound(r.center, "entity.wither.spawn", 1.0f, 0.6f);
+        r.center.getWorld().strikeLightningEffect(r.center);
+    }
+
+    private String barTitle(Ritual r, long secsLeft) {
+        boolean reveal = plugin.getConfig().getBoolean("ritual.reveal-coordinates", true);
+        return "&4&lRITUAL &8| &e" + r.name + (reveal ? " &8| &f" + coords(r.center) : "") + " &8| &c" + fmt(secsLeft);
+    }
+
+    private void ritualTick() {
+        Ritual r = ritual;
+        if (r == null) return;
+        Player p = Bukkit.getPlayer(r.crafter);
+        if (p == null || !p.isOnline()) {
+            endRitual(false, "the crafter left the server");
+            return;
         }
-        Location at = p.getLocation();
-        removeForge(t, true);
-        FxHelper.sound(at, "entity.lightning_bolt.thunder", 1.0f, 1.0f);
-        FxHelper.sound(at, "ui.toast.challenge_complete", 1.0f, 1.0f);
-        FxHelper.burst(at.add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 60, 0.6, 0.4);
-        Bukkit.broadcast(Txt.c("&6&l⚔ &e" + p.getName() + " &7has forged a &c&lpowerful weapon&7!"));
-        plugin.later(() -> plugin.syncMace(p));
+        if (p.isDead()) {
+            endRitual(false, "the crafter died");
+            return;
+        }
+        double radius = ritualRadius();
+        if (!p.getWorld().equals(r.center.getWorld()) || p.getLocation().distanceSquared(r.center) > radius * radius) {
+            endRitual(false, "the crafter left the ritual area");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long left = (r.endMs - now + 999L) / 1000L;
+        if (left <= 0) {
+            endRitual(true, null);
+            return;
+        }
+        r.bar.name(Txt.c(barTitle(r, left)));
+        r.bar.progress(Math.max(0f, Math.min(1f, (float) (r.endMs - now) / (float) (r.endMs - r.startMs))));
+        double d = p.getLocation().distance(r.center);
+        plugin.abilities().actionBar(p, (d > radius * 0.8 ? "&c" : "&a") + "Ritual: stay within " + (int) radius
+                + " blocks &8| &e" + fmt(left) + " left");
+        if (now - r.lastEffect >= 5000L) {
+            r.lastEffect = now;
+            r.center.getWorld().spawnParticle(Particle.PORTAL, r.center, 40, 0.8, 1.2, 0.8, 0.3);
+            r.center.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, r.center, 12, 0.5, 0.8, 0.5, 0.02);
+            FxHelper.sound(r.center, "block.beacon.ambient", 1.2f, 0.7f);
+        }
+    }
+
+    private void endRitual(boolean success, String reason) {
+        Ritual r = ritual;
+        if (r == null) return;
+        ritual = null;
+        if (r.task != null) r.task.cancel();
+        for (Player online : Bukkit.getOnlinePlayers()) online.hideBossBar(r.bar);
+        Player p = Bukkit.getPlayer(r.crafter);
+
+        if (success && p != null && p.isOnline() && !plugin.maces().exists(r.type)) {
+            plugin.syncMace(p);
+            if (!plugin.maces().holdsAny(p)) {
+                ItemStack mace = plugin.maces().issue(r.type, p);
+                for (ItemStack left : p.getInventory().addItem(mace).values()) {
+                    plugin.maces().dropAt(left, p.getLocation());
+                }
+                removeForge(r.type, true);
+                Location at = p.getLocation();
+                FxHelper.sound(at, "entity.lightning_bolt.thunder", 1.0f, 1.0f);
+                FxHelper.sound(at, "ui.toast.challenge_complete", 1.0f, 1.0f);
+                FxHelper.burst(at.clone().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 60, 0.6, 0.4);
+                Bukkit.broadcast(Txt.c("&6&l\u2694 &e" + r.name + " &7survived the ritual and forged a &c&lpowerful weapon&7!"));
+                plugin.later(() -> plugin.syncMace(p));
+                return;
+            }
+            reason = "the crafter already carries a Mace";
+        } else if (success) {
+            reason = "the Mace is no longer available";
+        }
+
+        // failed: the ingredients drop at the forge so attackers can loot them
+        setHologram(r.type, hologramText(r.type));
+        World w = r.center.getWorld();
+        for (Map.Entry<Material, Integer> en : r.items.entrySet()) {
+            int left = en.getValue();
+            int max = Math.max(1, en.getKey().getMaxStackSize());
+            while (left > 0) {
+                int n = Math.min(left, max);
+                w.dropItem(r.center, new ItemStack(en.getKey(), n));
+                left -= n;
+            }
+        }
+        FxHelper.sound(r.center, "entity.wither.death", 1.0f, 0.8f);
+        Bukkit.broadcast(Txt.c("&c&l\u26a0 The ritual failed: &7" + reason + ". The ingredients dropped at the forge."));
+    }
+
+    private void setHologram(AbilityType t, String text) {
+        Forge f = forges.get(t);
+        if (f == null) return;
+        Location c = new Location(f.world, f.x + 0.5, f.y + 4.6, f.z + 0.5);
+        if (!f.world.isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4)) return;
+        for (Entity e : f.world.getNearbyEntities(c, 1, 2, 1)) {
+            if (e instanceof TextDisplay td && td.getScoreboardTags().contains(TAG)) td.text(Txt.c(text));
+        }
+    }
+
+    /** Called on plugin disable: an unfinished ritual drops its ingredients instead of eating them. */
+    public void shutdown() {
+        endRitual(false, "the server stopped");
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        if (ritual != null) e.getPlayer().showBossBar(ritual.bar);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        if (ritual != null && e.getPlayer().getUniqueId().equals(ritual.crafter)) {
+            endRitual(false, "the crafter left the server");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onDeath(PlayerDeathEvent e) {
+        if (ritual != null && e.getEntity().getUniqueId().equals(ritual.crafter)) {
+            endRitual(false, "the crafter died");
+        }
     }
 
     // ---------------- protection ----------------

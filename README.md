@@ -7,11 +7,12 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 ## What it does
 - **Only 12 Maces exist on the server**, one per ability (Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast, Vampire, Anchor, Stonewall, Sovereign, Cursed Domain).
 - Admins place a single-use **forge** with `/macesmp forge <ability>`: a pedestal built from vanilla blocks with a floating Mace and a hologram of the recipe. Right-click it holding the ingredients (recipes in `config.yml`, exact amounts are taken from stacks). The forge disappears and the server is told a powerful weapon was forged (ability not revealed).
+- **Ritual:** right-clicking the forge starts a 15 minute ritual (`ritual.duration-seconds`). The crafter must stay within `ritual.radius` blocks of the forge. A boss bar shows everyone the crafter's name and the forge coordinates (never the ability). If the crafter dies, leaves the area or logs off, the ritual fails and the ingredients drop at the forge; the forge resets. Only one ritual can run at a time. Surviving gives the Mace and removes the forge.
 - A Mace only works while it is **anywhere in the holder's own inventory** (passive and ultimate, from tier 1). Ultimate: **Shift + Right-Click** with the Mace in hand.
 - One Mace per player. It cannot go into chests, ender chests, barrels, shulkers, hoppers, item frames, armor stands or bundles.
 - Dropping it (or dying, even with keepInventory) leaves an **invulnerable item with a live 60s countdown**. Nobody picks it up -> it is deleted and the server is told it decayed. A killer can pick it up.
 - **Bloodlust** (per player, saved): start T1, +1 per player kill while carrying a Mace (max T5), -1 on death (min T1). Scales damage and tier based ability values. `/macesmp settier <player> <1-5>`.
-- Maces are Density II, Wind Burst I (turn off with `mace.wind-burst-enabled: false`), unbreakable, and cannot be enchanted, disenchanted, renamed, repaired or modified.
+- Maces are Density II, Wind Burst I, unbreakable, and cannot be enchanted, disenchanted, renamed, repaired or modified.
 - `/macesmp holders` (admin GUI) / `/macesmp status`: state of every Mace, holder, last online time, decay timer.
 - Global Netherite cap (only Tank wears netherite), global spear lunge limiter (1 lunge / 30s, Spear ability 3 / 30s), `/trust`, `/untrust`, `/cooldown`.
 - **Rollback safe (InventoryRollbackPlus etc.)**: every Mace has a unique id checked against `maces.yml`. Restored duplicates, decayed or already claimed Maces are removed from inventories, cursors and ender chests (on join and every 0.5s). A restore that deletes a holder's Mace releases it after a short grace period so no phantom owner remains.
@@ -40,6 +41,6 @@ Install **LungeCooldown 3.2** next to MaceSMP (MaceSMP soft-depends on it and fi
 - Anchor passive: wind charges thrown by untrusted players near an Anchor owner are cancelled (`anchor.block-wind-charges`).
 - Cursed Domain: trapped players get Weakness (cannot deal damage), Slowness III, Nausea and a Curse Mark; red wireframe dome with a particle budget (`dome-particles-per-pass`); marked enemies show red particles above their head.
 - Sovereign: Slowness after the freeze ends (`sovereign.post-freeze-*`).
-- Shieldbreaker: shields are only broken the vanilla way (axes). Shields you break stay on cooldown longer, and your own recovers faster.
+- Shieldbreaker: any weapon (swords included) breaks shields (`shieldbreaker.break-with-any-weapon`).
 - Mace Upgrade item is invulnerable (explosions, fire, lava, cactus) and rescued from the void.
 - Soulbound Mace cannot be enchanted; it gets Wind Burst I automatically at tier +4 and above.
