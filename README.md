@@ -11,7 +11,7 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 - One Mace per player. It cannot go into chests, ender chests, barrels, shulkers, hoppers, item frames, armor stands or bundles.
 - Dropping it (or dying, even with keepInventory) leaves an **invulnerable item with a live 60s countdown**. Nobody picks it up -> it is deleted and the server is told it decayed. A killer can pick it up.
 - **Bloodlust** (per player, saved): start T1, +1 per player kill while carrying a Mace (max T5), -1 on death (min T1). Scales damage and tier based ability values. `/macesmp settier <player> <1-5>`.
-- Maces are Density II, Wind Burst I, unbreakable, and cannot be enchanted, disenchanted, renamed, repaired or modified.
+- Maces are Density II, Wind Burst I (turn off with `mace.wind-burst-enabled: false`), unbreakable, and cannot be enchanted, disenchanted, renamed, repaired or modified.
 - `/macesmp holders` (admin GUI) / `/macesmp status`: state of every Mace, holder, last online time, decay timer.
 - Global Netherite cap (only Tank wears netherite), global spear lunge limiter (1 lunge / 30s, Spear ability 3 / 30s), `/trust`, `/untrust`, `/cooldown`.
 - **Rollback safe (InventoryRollbackPlus etc.)**: every Mace has a unique id checked against `maces.yml`. Restored duplicates, decayed or already claimed Maces are removed from inventories, cursors and ender chests (on join and every 0.5s). A restore that deletes a holder's Mace releases it after a short grace period so no phantom owner remains.
