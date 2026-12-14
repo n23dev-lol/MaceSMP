@@ -12,7 +12,7 @@ public enum AbilityType {
             "15s of infinite lunges and full hunger."),
     TELEPORT("Teleport", "&5", Material.ENDER_PEARL, true,
             "Blink behind attackers who smash you.",
-            "Teleport above a target, again after each landing; target gets Slowness."),
+            "Teleport above a player, again after each landing; target gets Slowness."),
     SHIELDBREAKER("Shieldbreaker", "&9", Material.SHIELD, true,
             "Any weapon breaks shields; their cooldown is longer, yours shorter.",
             "Shockwave that disables shields and slows/weakens enemies."),
