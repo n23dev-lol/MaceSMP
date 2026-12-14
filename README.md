@@ -40,6 +40,6 @@ Install **LungeCooldown 3.2** next to MaceSMP (MaceSMP soft-depends on it and fi
 - Anchor passive: wind charges thrown by untrusted players near an Anchor owner are cancelled (`anchor.block-wind-charges`).
 - Cursed Domain: trapped players get Weakness (cannot deal damage), Slowness III, Nausea and a Curse Mark; red wireframe dome with a particle budget (`dome-particles-per-pass`); marked enemies show red particles above their head.
 - Sovereign: Slowness after the freeze ends (`sovereign.post-freeze-*`).
-- Shieldbreaker: any weapon (swords included) breaks shields (`shieldbreaker.break-with-any-weapon`).
+- Shieldbreaker: shields are only broken the vanilla way (axes). Shields you break stay on cooldown longer, and your own recovers faster.
 - Mace Upgrade item is invulnerable (explosions, fire, lava, cactus) and rescued from the void.
 - Soulbound Mace cannot be enchanted; it gets Wind Burst I automatically at tier +4 and above.

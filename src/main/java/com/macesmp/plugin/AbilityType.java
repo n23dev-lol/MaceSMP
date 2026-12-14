@@ -14,7 +14,7 @@ public enum AbilityType {
             "Blink behind attackers who smash you.",
             "Teleport above a player, again after each landing; target gets Slowness."),
     SHIELDBREAKER("Shieldbreaker", "&9", Material.SHIELD, true,
-            "Any weapon breaks shields; their cooldown is longer, yours shorter.",
+            "Shields you break stay down longer; yours recovers faster.",
             "Shockwave that disables shields and slows/weakens enemies."),
     TOMAHAWK("Tomahawk", "&6", Material.IRON_AXE, true,
             "3 regenerating throws of a spinning Mace.",

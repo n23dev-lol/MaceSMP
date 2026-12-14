@@ -3,13 +3,15 @@ package com.macesmp.plugin.ability;
 import com.macesmp.plugin.AbilityType;
 import com.macesmp.plugin.FxHelper;
 import com.macesmp.plugin.MaceSMPPlugin;
+import io.papermc.paper.event.player.PlayerShieldDisableEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -18,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class ShieldBreakerAbility extends MaceAbility {
+public class ShieldBreakerAbility extends MaceAbility implements Listener {
     private final Map<UUID, Integer> lastCooldown = new HashMap<>();
     private final Map<UUID, Long> lastSelfReduce = new HashMap<>();
 
@@ -29,11 +31,6 @@ public class ShieldBreakerAbility extends MaceAbility {
     private int extendedTicks(double percent) {
         int base = cfgI("base-shield-disable-ticks", 100);
         return (int) Math.round(base * (1.0 + percent / 100.0));
-    }
-
-    private boolean shieldUp(Player v) {
-        if (v.isBlocking() || v.hasCooldown(Material.SHIELD)) return true;
-        return v.isHandRaised() && v.getActiveItem() != null && v.getActiveItem().getType() == Material.SHIELD;
     }
 
     /** Clears the active item and enforces the extended cooldown, re-checked one tick later. */
@@ -49,21 +46,19 @@ public class ShieldBreakerAbility extends MaceAbility {
         }, 1L);
     }
 
-    @Override
-    public void onHit(Player attacker, LivingEntity victim, EntityDamageByEntityEvent event, boolean smash) {
-        if (!(victim instanceof Player vp)) return;
-        // swords and every other weapon break shields too (no axe needed)
-        if (!cfgB("break-with-any-weapon", true)) {
-            String weapon = attacker.getInventory().getItemInMainHand().getType().name();
-            if (!weapon.endsWith("_AXE") && !weapon.equals("MACE")) return;
-        }
-        boolean shieldInHand = vp.getInventory().getItemInMainHand().getType() == Material.SHIELD
-                || vp.getInventory().getItemInOffHand().getType() == Material.SHIELD;
-        // fully blocked hit (0 damage) with a shield in hand also counts, even before the raise delay ends
-        boolean blockedHit = shieldInHand && event.getFinalDamage() <= 0.0001;
-        if (!shieldUp(vp) && !blockedHit) return;
-        breakShield(vp, extendedTicks(cfgD("shield-cooldown-increase-percent", 40)));
-        FxHelper.passiveTrigger(AbilityType.SHIELDBREAKER, vp.getLocation());
+    /**
+     * Fires only when vanilla rules really disable a shield (an axe hitting a raised shield).
+     * If a Shieldbreaker caused it, the victim's cooldown is made longer.
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onShieldDisable(PlayerShieldDisableEvent event) {
+        if (!(event.getDamager() instanceof Player attacker)) return;
+        if (plugin.abilities().of(attacker) != this) return;
+        Player victim = event.getPlayer();
+        if (plugin.isTrusted(attacker.getUniqueId(), victim)) return;
+        int ticks = extendedTicks(cfgD("shield-cooldown-increase-percent", 40));
+        event.setCooldown(Math.max(ticks, event.getCooldown()));
+        FxHelper.passiveTrigger(AbilityType.SHIELDBREAKER, victim.getLocation());
     }
 
     /** Self recovery: detect our own shield being disabled and shorten it. */
