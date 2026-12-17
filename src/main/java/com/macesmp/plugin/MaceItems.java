@@ -70,7 +70,9 @@ public class MaceItems {
         return plugin.getConfig().getBoolean("resource-pack.custom-models", true);
     }
 
+    /** Null when Density is turned off in the config, so it is neither added nor expected. */
     private Enchantment density() {
+        if (!plugin.getConfig().getBoolean("mace.density-enabled", true)) return null;
         return Registry.ENCHANTMENT.get(NamespacedKey.minecraft("density"));
     }
 

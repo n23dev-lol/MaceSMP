@@ -68,8 +68,6 @@ public class MaceGui implements Listener {
                 } else {
                     out.add("&7Last online: &8unknown");
                 }
-                PlayerData pd = r.holder == null ? null : plugin.data().get(r.holder);
-                if (pd != null) out.add("&7Bloodlust: &4T" + pd.tier());
             }
             case DROPPED -> {
                 long left = Math.max(0, (r.dropEnd - System.currentTimeMillis() + 999) / 1000);

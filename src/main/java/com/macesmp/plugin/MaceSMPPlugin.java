@@ -111,8 +111,6 @@ public class MaceSMPPlugin extends JavaPlugin {
     public AbilityManager abilities() { return abilities; }
     public SpearListener spear() { return spearListener; }
     public NamespacedKey tankMarkKey() { return tankMarkKey; }
-    public int minTier() { return Math.max(1, getConfig().getInt("min-tier", 1)); }
-    public int maxTier() { return getConfig().getInt("max-tier", 5); }
 
     public String prefix() { return getConfig().getString("messages.prefix", "&8[&6MaceSMP&8] &7"); }
 
@@ -150,7 +148,7 @@ public class MaceSMPPlugin extends JavaPlugin {
     public PlayerData ensureData(Player p) {
         PlayerData pd = data.get(p.getUniqueId());
         if (pd == null) {
-            pd = new PlayerData(p.getUniqueId(), p.getName(), minTier());
+            pd = new PlayerData(p.getUniqueId(), p.getName());
             data.put(pd);
             data.save();
         } else if (!pd.name().equals(p.getName())) {
@@ -181,12 +179,6 @@ public class MaceSMPPlugin extends JavaPlugin {
         if (spearListener != null) spearListener.clearExternal(p);
         if (type != null) abilities.onAbilityAssigned(p, type);
         ArmorUtil.enforce(this, p);
-    }
-
-    public void setTier(Player p, int tier) {
-        PlayerData pd = pd(p);
-        pd.setTier(Math.max(minTier(), Math.min(maxTier(), tier)));
-        data.save();
     }
 
     // ---------------- trust ----------------

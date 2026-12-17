@@ -5,7 +5,6 @@ import com.macesmp.plugin.FxHelper;
 import com.macesmp.plugin.MaceSMPPlugin;
 import com.macesmp.plugin.PlayerData;
 import com.macesmp.plugin.Txt;
-import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.ArmorStand;
@@ -33,11 +32,10 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Join/quit/death handling, Bloodlust tiers and the Mace carry rules (inventory only, drops, pickup). */
+/** Join/quit/death handling and the Mace carry rules (inventory only, drops, pickup). */
 public class CoreListener implements Listener {
     private final MaceSMPPlugin plugin;
 
@@ -81,7 +79,7 @@ public class CoreListener implements Listener {
         });
     }
 
-    // ---------------- death: maces drop, Bloodlust tiers ----------------
+    // ---------------- death: maces drop ----------------
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDeath(PlayerDeathEvent e) {
@@ -130,37 +128,6 @@ public class CoreListener implements Listener {
             }
         }
 
-        // Bloodlust: killer (holding a Mace) +1, victim -1
-        PlayerData vd = plugin.pd(victim);
-        int loss = Math.max(1, plugin.getConfig().getInt("death-tier-loss", 1));
-        int beforeVictim = vd.tier();
-        int newVictim = Math.max(plugin.minTier(), beforeVictim - loss);
-        vd.setTier(newVictim);
-
-        if (killer != null && !killer.equals(victim)) {
-            PlayerData kd = plugin.pd(killer);
-            boolean friendly = plugin.isTrusted(killer.getUniqueId(), victim)
-                    || plugin.isTrusted(victim.getUniqueId(), killer);
-            if (!friendly && kd.ability() != null) {
-                int before = kd.tier();
-                int gain = Math.max(1, plugin.getConfig().getInt("kill-tier-gain", 1));
-                kd.setTier(Math.min(plugin.maxTier(), before + gain));
-                if (kd.tier() != before) announceTierUp(killer, before, kd.tier());
-            }
-        }
-        if (newVictim != beforeVictim) {
-            plugin.msg(victim, "Bloodlust decreased: &cT" + beforeVictim + " &7-> &eT" + newVictim);
-        }
-        plugin.data().save();
-    }
-
-    private void announceTierUp(Player killer, int from, int to) {
-        plugin.msg(killer, "Bloodlust rises: &eT" + from + " &7-> &aT" + to);
-        killer.showTitle(Title.title(Txt.c("&4&lBLOODLUST"), Txt.c("&eT" + from + " &7-> &a&lT" + to),
-                Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1600), Duration.ofMillis(400))));
-        plugin.abilities().actionBar(killer, "&4Bloodlust &eT" + from + " &7-> &aT" + to);
-        FxHelper.sound(killer.getLocation(), "entity.player.levelup", 1.0f, 1.2f);
-        FxHelper.burst(killer.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 40, 0.5, 0.4);
     }
 
     // ---------------- dropping and picking up ----------------

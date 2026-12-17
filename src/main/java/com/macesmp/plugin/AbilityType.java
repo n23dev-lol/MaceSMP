@@ -29,7 +29,7 @@ public enum AbilityType {
             "Smash pulls enemies in, shocks and slows them.",
             "Smash detonates a no-knockback explosion."),
     VAMPIRE("Vampire", "&4", Material.REDSTONE, true,
-            "Every hit heals you, scaled by Bloodlust.",
+            "Every hit heals you, a fixed amount.",
             "15s lifesteal burst; overflow becomes Absorption."),
     ANCHOR("Anchor", "&3", Material.ANVIL, true,
             "Enemy wind charges fail near you; launches are cancelled and enemies slowed.",

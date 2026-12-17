@@ -237,7 +237,7 @@ public class AbilityManager {
         if (!plugin.items().isSoulbound(p.getInventory().getItemInMainHand())) return;
         StringBuilder sb = new StringBuilder();
         sb.append(pd.ability().color()).append("&l").append(pd.ability().display())
-                .append(" &8[&4T").append(pd.tier()).append("&8] &8| ");
+                .append(" &8| ");
         if (isUltActive(p)) {
             sb.append("&aULT ACTIVE &f").append((ultActiveRemainingMs(p) + 999) / 1000).append("s");
         } else if (ultRemainingMs(p) > 0) {

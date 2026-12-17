@@ -49,12 +49,6 @@ public class CombatListener implements Listener {
         ItemStack hand = attacker.getInventory().getItemInMainHand();
         boolean soulbound = plugin.items().isSoulbound(hand);
 
-        // tier scaling (+1 = vanilla)
-        if (soulbound && ad.ability() != null) {
-            double bonus = plugin.getConfig().getDouble("damage-bonus-per-tier", 0.05) * (ad.tier() - 1);
-            if (bonus > 0) e.setDamage(e.getDamage() * (1.0 + bonus));
-        }
-
         // victim passive: incoming smash from an untrusted attacker
         if (smash && victim instanceof Player vp && !plugin.isTrusted(vp.getUniqueId(), attacker)) {
             MaceAbility victimAbility = plugin.abilities().of(vp);
@@ -77,6 +71,19 @@ public class CombatListener implements Listener {
         if (smash) {
             com.macesmp.plugin.FxHelper.smashImpact(victim.getLocation());
         }
+    }
+
+    /** mace.damage-cap: no single Mace hit (smash included) can deal more than this much damage (0 = off). */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMaceDamageCap(EntityDamageByEntityEvent e) {
+        double cap = plugin.getConfig().getDouble("mace.damage-cap", 0.0);
+        if (cap <= 0 || plugin.isInternalDamage()) return;
+        if (!(e.getDamager() instanceof Player attacker)) return;
+        DamageCause c = e.getCause();
+        if (c != DamageCause.ENTITY_ATTACK && c != DamageCause.ENTITY_SWEEP_ATTACK) return;
+        if (attacker.getInventory().getItemInMainHand().getType() != Material.MACE) return;
+        double fin = e.getFinalDamage();
+        if (fin > cap && fin > 0) e.setDamage(e.getDamage() * (cap / fin));
     }
 
     /** Own-explosion immunity, trust protection and damage cap for Blast ultimate explosions. */

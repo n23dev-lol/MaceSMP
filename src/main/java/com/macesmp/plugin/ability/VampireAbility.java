@@ -31,11 +31,9 @@ public class VampireAbility extends MaceAbility {
         PlayerData pd = plugin.data().get(attacker.getUniqueId());
         if (pd == null || !plugin.validTarget(attacker, victim)) return;
         final boolean ult = plugin.abilities().isUltActive(attacker);
-        final int tier = pd.tier();
 
-        // Blood Siphon: base + per-tier bonus
-        double heal = Math.min(cfgD("heal-cap-per-hit", 3.0),
-                cfgD("base-heal", 0.5) + cfgD("heal-per-tier", 0.3) * tier);
+        // Blood Siphon: flat heal per hit
+        double heal = Math.min(cfgD("heal-cap-per-hit", 3.0), cfgD("heal-per-hit", 0.3));
         final double dealt = event.getFinalDamage();
         if (ult) {
             // Crimson Feast: lifesteal on top, with its own strict per-hit cap
@@ -72,9 +70,7 @@ public class VampireAbility extends MaceAbility {
 
     @Override
     public String statusText(Player p) {
-        PlayerData pd = plugin.data().get(p.getUniqueId());
-        if (pd == null) return null;
-        double heal = Math.min(cfgD("heal-cap-per-hit", 3.0), cfgD("base-heal", 0.5) + cfgD("heal-per-tier", 0.3) * pd.tier());
+        double heal = Math.min(cfgD("heal-cap-per-hit", 3.0), cfgD("heal-per-hit", 0.3));
         return "&7Siphon: &4+" + String.format("%.1f", heal / 2.0) + "&c❤";
     }
 }

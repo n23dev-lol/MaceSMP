@@ -2,21 +2,8 @@
 #  MaceSMP 1.2.0  -  Paper / Purpur 1.21.11  -  Java 21
 # ============================================================
 
-# ---------------- Tiers ----------------
-min-tier: 1
-max-tier: 5
-# Damage multiplier added per tier above +1 when hitting with a Soulbound Mace
-# (+1 = vanilla, +5 = 1 + 4 * 0.05 = +20%).
-damage-bonus-per-tier: 0.05
-kill-tier-gain: 1
-death-tier-loss: 1
-
 # ---------------- Persistence ----------------
 autosave-ticks: 1200
-
-# ---------------- Soulbound Mace ----------------
-# The Mace can never be enchanted (table, anvil, commands); stray enchantments are stripped.
-# Density is always applied. Wind Burst can be switched on or off under "mace:" below.
 
 # ---------------- Armor ----------------
 tank-armor-durability-reduction: 0.30
@@ -29,10 +16,7 @@ spear-extra-charges-for-spear-ability: 3
 # (set false to count every spear use).
 spear-require-lunge-enchant: true
 
-# ---------------- Mace Upgrade item ----------------
-# Dropped upgrade items cannot be destroyed by explosions, fire, lava, cacti, etc.
-
-# ---------------- Custom items ----------------
+# ---------------- Abilities ----------------
 abilities:
   spear:
     ult-cooldown: 100
@@ -103,8 +87,7 @@ abilities:
     ult-shock-damage: 7.5
     ult-no-knockback: true          # enemies stay grounded inside the blast
   vampire:
-    base-heal: 0.1                  # health points per hit (2 = 1 heart)
-    heal-per-tier: 0.2              # added per Mace tier: +1 = 0.8, +5 = 2.0
+    heal-per-hit: 0.3               # health points healed per hit (2 = 1 heart)
     heal-cap-per-hit: 3.0
     ult-cooldown: 120
     ult-duration: 15
@@ -161,10 +144,6 @@ abilities:
     dome-particles-per-pass: 80     # red dome particle budget per 4 ticks (lower = lighter)
     ult-shield-break-ticks: 100
 
-# ---------------- Kill rewards ----------------
-# A player already at max tier who kills someone makes the victim drop a Mace Upgrade item.
-
-# ---------------- Messages ----------------
 # ---------------- Texture pack ----------------
 # The pack lives in this repo (resourcepack/) and is built with the jar into the GitHub release "latest".
 resource-pack:
@@ -179,7 +158,9 @@ resource-pack:
 # ---------------- 12 unique Maces ----------------
 mace:
   decay-seconds: 60        # a dropped Mace is deleted after this long if nobody picks it up
-  density-level: 2
+  damage-cap: 40.0         # a single Mace hit (smash included) can never deal more than this (20 hearts). 0 = no cap
+  density-enabled: false   # true = Maces have Density, false = no Density
+  density-level: 2         # only used when density-enabled is true
   wind-burst-enabled: true # true = Maces have Wind Burst, false = no Wind Burst
   wind-burst-level: 1      # only used when wind-burst-enabled is true
 
@@ -188,7 +169,7 @@ mace:
 # If the crafter dies, leaves the area or logs off, the ritual fails and the ingredients drop at the forge.
 ritual:
   duration-seconds: 900    # 15 minutes
-  radius: 10.0             # how far from the forge the crafter may stray (blocks)
+  radius: 20.0             # how far from the forge the crafter may stray (blocks)
   reveal-coordinates: true
 
 # Single-use forges: /macesmp forge <ability>. Material: amount, taken from the player's inventory.
@@ -196,10 +177,14 @@ ritual:
 forge:
   recipes:
     spear:
-      TRIDENT: 1
+      NETHERITE_SPEAR: 2
       NETHERITE_INGOT: 8
-      PHANTOM_MEMBRANE: 32
+      FEATHER: 32
       NETHER_STAR: 1
+      BREEZE_ROD: 32
+      HEAVY_CORE: 1
+      RABBIT_FOOT: 16
+      SUGAR: 64
     teleport:
       ENDER_EYE: 32
       ENDER_PEARL: 48
@@ -211,15 +196,21 @@ forge:
       IRON_BLOCK: 32
       NETHER_STAR: 1
     tomahawk:
-      NETHERITE_AXE: 1
-      IRON_BLOCK: 32
+      DIAMOND_AXE: 4
+      DIAMOND_BLOCK: 16
+      ECHO_SHARD: 4
+      HEAVY_CORE: 1
       GOLD_BLOCK: 16
-      NETHER_STAR: 1
+      ENCHANTED_GOLDEN_APPLE: 2
+      TOTEM_OF_UNDYING: 2
     tank:
-      NETHERITE_BLOCK: 4
       IRON_BLOCK: 64
-      ENCHANTED_GOLDEN_APPLE: 4
-      NETHER_STAR: 1
+      HEAVY_CORE: 1
+      ENCHANTED_GOLDEN_APPLE: 2
+      BREEZE_ROD: 32
+      IRON_BARS: 64
+      CHAIN: 128
+      IRON_INGOT: 128
     thunder:
       LIGHTNING_ROD: 16
       COPPER_BLOCK: 64
@@ -236,10 +227,15 @@ forge:
       SPIDER_EYE: 32
       NETHER_STAR: 1
     anchor:
-      ANVIL: 8
-      IRON_BLOCK: 48
-      OBSIDIAN: 32
-      NETHER_STAR: 1
+      HEAVY_CORE: 1
+      TRIDENT: 1
+      NAUTILUS_SHELL: 8
+      HEART_OF_THE_SEA: 1
+      PRISMARINE: 64
+      PRISMARINE_SHARD: 32
+      SPONGE: 4
+      BREEZE_ROD: 32
+      CHAIN: 64
     stonewall:
       DEEPSLATE_BRICKS: 64
       STONE_BRICKS: 64
@@ -256,6 +252,7 @@ forge:
       NETHERITE_BLOCK: 2
       NETHER_STAR: 3
 
+# ---------------- Messages ----------------
 messages:
   prefix: "&8[&6MaceSMP&8] &7"
   no-permission: "&cYou do not have permission."

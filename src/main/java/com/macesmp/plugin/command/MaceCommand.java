@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class MaceCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> ADMIN_SUBS = List.of("forge", "holders", "status", "give", "settier", "pack", "reload");
+    private static final List<String> ADMIN_SUBS = List.of("forge", "holders", "status", "give", "pack", "reload");
 
     private final MaceSMPPlugin plugin;
     private final MaceGui gui;
@@ -76,29 +76,6 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
                 }
                 plugin.later(() -> plugin.syncMace(t));
                 plugin.msg(sender, "Gave the " + type.display() + " Mace to " + t.getName() + ".");
-            }
-            case "settier" -> {
-                if (!admin(sender)) return true;
-                if (args.length < 3) {
-                    plugin.msg(sender, "Usage: /macesmp settier <player> <" + plugin.minTier() + "-" + plugin.maxTier() + ">");
-                    return true;
-                }
-                Player t = Bukkit.getPlayerExact(args[1]);
-                if (t == null) { plugin.msg(sender, "&cPlayer not online."); return true; }
-                int tier;
-                try {
-                    tier = Integer.parseInt(args[2].replace("T", "").replace("t", "").replace("+", ""));
-                } catch (NumberFormatException ex) {
-                    plugin.msg(sender, "&cTier must be a number.");
-                    return true;
-                }
-                if (tier < plugin.minTier() || tier > plugin.maxTier()) {
-                    plugin.msg(sender, "&cTier must be between " + plugin.minTier() + " and " + plugin.maxTier() + ".");
-                    return true;
-                }
-                plugin.setTier(t, tier);
-                plugin.msg(sender, "Set " + t.getName() + "'s Bloodlust to &4T" + tier + "&7.");
-                plugin.msg(t, "Your Bloodlust is now &4T" + tier + "&7.");
             }
             case "pack" -> {
                 if (!admin(sender)) return true;
@@ -173,7 +150,6 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
             s.sendMessage(Txt.c("&c/macesmp holders &7- GUI of all 12 maces, holders and last online"));
             s.sendMessage(Txt.c("&c/macesmp status &7- same overview in chat"));
             s.sendMessage(Txt.c("&c/macesmp give <player> <ability> &7- issue a mace that does not exist yet"));
-            s.sendMessage(Txt.c("&c/macesmp settier <player> <1-5> &7- set Bloodlust"));
             s.sendMessage(Txt.c("&c/macesmp pack &7- resend the texture pack to yourself and show its settings"));
             s.sendMessage(Txt.c("&c/macesmp reload"));
         }
@@ -190,7 +166,7 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase(Locale.ROOT);
         String cur = args[args.length - 1].toLowerCase(Locale.ROOT);
         List<String> options = new ArrayList<>();
-        if (args.length == 2 && (sub.equals("give") || sub.equals("settier"))) {
+        if (args.length == 2 && sub.equals("give")) {
             for (Player p : Bukkit.getOnlinePlayers()) options.add(p.getName());
         } else if (args.length == 2 && sub.equals("forge")) {
             options.add("remove");
@@ -199,8 +175,6 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
             for (AbilityType t : AbilityType.values()) options.add(t.name().toLowerCase(Locale.ROOT));
         } else if (args.length == 3 && sub.equals("give")) {
             for (AbilityType t : AbilityType.values()) options.add(t.name().toLowerCase(Locale.ROOT));
-        } else if (args.length == 3 && sub.equals("settier")) {
-            for (int i = plugin.minTier(); i <= plugin.maxTier(); i++) options.add(String.valueOf(i));
         }
         for (String o : options) if (o.toLowerCase(Locale.ROOT).startsWith(cur)) out.add(o);
         return out;
