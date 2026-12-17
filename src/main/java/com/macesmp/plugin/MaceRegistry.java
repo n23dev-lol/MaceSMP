@@ -214,6 +214,26 @@ public class MaceRegistry {
         markDropped(it);
     }
 
+    /**
+     * An admin edited {@code owner}'s inventory (InvSee++). If the stack is the registered, held Mace,
+     * {@code owner} becomes its holder. Returns true when the stack is a valid registered Mace.
+     */
+    public boolean adopt(ItemStack item, UUID owner, String ownerName) {
+        AbilityType t = plugin.items().maceAbility(item);
+        UUID id = plugin.items().maceId(item);
+        if (t == null || id == null) return false;
+        Rec r = recs.get(t);
+        if (r.state != State.HELD || !id.equals(r.id)) return false;
+        r.missing = 0;
+        if (!owner.equals(r.holder)) {
+            plugin.getLogger().info("Mace " + t + " moved to " + ownerName + " by an admin (InvSee++).");
+            r.holder = owner;
+            r.holderName = ownerName;
+            save();
+        }
+        return true;
+    }
+
     /** A player picked the dropped Mace up. */
     public void claim(Player p, Item entity) {
         ItemStack st = entity.getItemStack();
@@ -278,6 +298,11 @@ public class MaceRegistry {
      * else is removed. Returns the ability of the Mace the player legitimately holds, or null.
      */
     public AbilityType sync(Player p) {
+        return sync(p, false);
+    }
+
+    /** {@code force} skips the grace period before a missing Mace is released (admin edits). */
+    public AbilityType sync(Player p, boolean force) {
         UUID pid = p.getUniqueId();
         MaceItems items = plugin.items();
         PlayerInventory inv = p.getInventory();
@@ -338,7 +363,7 @@ public class MaceRegistry {
                 r.holderName = p.getName();
                 if (t == held) {
                     r.missing = 0;
-                } else if (++r.missing >= 6) {
+                } else if (force || ++r.missing >= 6) {
                     release(t, p.getName() + " no longer carries it");
                 }
             }

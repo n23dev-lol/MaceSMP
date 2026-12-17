@@ -205,11 +205,13 @@ public class CoreListener implements Listener {
     }
 
     /** Any slot of the top inventory (chests, ender chest, hoppers, workstations, horses, ...). */
-    private boolean isForeignSlot(InventoryView view, int raw) {
+    private boolean isForeignSlot(InventoryView view, int raw, Player p) {
+        if (com.macesmp.plugin.InvseeHook.allowsTransfer(p, view.getTopInventory())) return false;
         return raw >= 0 && raw < view.getTopInventory().getSize();
     }
 
-    private boolean shiftWouldStore(InventoryView view) {
+    private boolean shiftWouldStore(InventoryView view, Player p) {
+        if (com.macesmp.plugin.InvseeHook.allowsTransfer(p, view.getTopInventory())) return false;
         return view.getTopInventory().getType() != InventoryType.CRAFTING;
     }
 
@@ -226,14 +228,14 @@ public class CoreListener implements Listener {
         ItemStack cursor = e.getCursor();
         ItemStack current = e.getCurrentItem();
         ClickType click = e.getClick();
-        boolean foreign = isForeignSlot(view, raw);
+        boolean foreign = isForeignSlot(view, raw, p);
         boolean cancel = false;
 
         if (foreign && sb(cursor)) cancel = true;
         if (foreign && click == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0
                 && sb(p.getInventory().getItem(e.getHotbarButton()))) cancel = true;
         if (foreign && click == ClickType.SWAP_OFFHAND && sb(p.getInventory().getItemInOffHand())) cancel = true;
-        if (e.isShiftClick() && raw >= view.getTopInventory().getSize() && sb(current) && shiftWouldStore(view)) cancel = true;
+        if (e.isShiftClick() && raw >= view.getTopInventory().getSize() && sb(current) && shiftWouldStore(view, p)) cancel = true;
         // bundles: neither direction
         if (sb(cursor) && isBundle(current)) cancel = true;
         if (isBundle(cursor) && sb(current)) cancel = true;
@@ -249,8 +251,9 @@ public class CoreListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDrag(InventoryDragEvent e) {
         if (!sb(e.getOldCursor())) return;
+        if (!(e.getWhoClicked() instanceof Player dp)) return;
         for (int raw : e.getRawSlots()) {
-            if (isForeignSlot(e.getView(), raw)) {
+            if (isForeignSlot(e.getView(), raw, dp)) {
                 e.setCancelled(true);
                 return;
             }

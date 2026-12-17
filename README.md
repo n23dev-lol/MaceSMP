@@ -15,6 +15,7 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 - Maces are Density II, Wind Burst I (turn off with `mace.wind-burst-enabled: false`), unbreakable, and cannot be enchanted, disenchanted, renamed, repaired or modified.
 - `/macesmp holders` (admin GUI) / `/macesmp status`: state of every Mace, holder, last online time, decay timer.
 - Global Netherite cap (only Tank wears netherite), global spear lunge limiter (1 lunge / 30s, Spear ability 3 / 30s), `/trust`, `/untrust`, `/cooldown`.
+- **InvSee++ support**: Maces an admin adds to or removes from a player through `/invsee` (online or offline) update `/macesmp status` and `/macesmp holders` immediately. Admins need `macesmp.admin` to move a Mace in or out.
 - **Rollback safe (InventoryRollbackPlus etc.)**: every Mace has a unique id checked against `maces.yml`. Restored duplicates, decayed or already claimed Maces are removed from inventories, cursors and ender chests (on join and every 0.5s). A restore that deletes a holder's Mace releases it after a short grace period so no phantom owner remains.
 - Crash-safe `players.yml`, `maces.yml` and `forges.yml` (atomic writes).
 

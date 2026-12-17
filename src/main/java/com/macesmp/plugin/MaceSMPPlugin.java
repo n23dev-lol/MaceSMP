@@ -56,6 +56,7 @@ public class MaceSMPPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new ItemListener(this), this);
         Bukkit.getPluginManager().registerEvents(new com.macesmp.plugin.listener.RulesListener(this), this);
         Bukkit.getPluginManager().registerEvents(forges, this);
+        new InvseeHook(this).register();
         Bukkit.getPluginManager().registerEvents(new com.macesmp.plugin.listener.PackListener(this), this);
         Bukkit.getScheduler().runTaskTimer(this, registry::tick, 20L, 10L);
         MaceGui gui = new MaceGui(this);
@@ -163,7 +164,11 @@ public class MaceSMPPlugin extends JavaPlugin {
 
     /** Re-checks the player's inventory against the registry and updates their active ability. */
     public AbilityType syncMace(Player p) {
-        AbilityType t = registry.sync(p);
+        return syncMace(p, false);
+    }
+
+    public AbilityType syncMace(Player p, boolean force) {
+        AbilityType t = registry.sync(p, force);
         applyHolderAbility(p, t);
         return t;
     }

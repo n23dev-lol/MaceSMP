@@ -4,7 +4,7 @@ main: com.macesmp.plugin.MaceSMPPlugin
 api-version: '1.21'
 author: MaceSMP
 description: Mace SMP with 12 unique Maces, forges and Bloodlust.
-softdepend: [LungeCooldown, InventoryRollbackPlus]
+softdepend: [LungeCooldown, InventoryRollbackPlus, InvSeePlusPlus]
 commands:
   macesmp:
     description: MaceSMP main command.
