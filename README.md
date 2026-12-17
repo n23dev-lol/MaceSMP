@@ -8,7 +8,7 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 - **Only 12 Maces exist on the server**, one per ability (Spear, Teleport, Shieldbreaker, Tomahawk, Tank, Thunder, Blast, Vampire, Anchor, Stonewall, Sovereign, Cursed Domain).
 - Admins place a single-use **forge** with `/macesmp forge <ability>`: a pedestal built from vanilla blocks with a floating Mace and a hologram of the recipe. Right-click it holding the ingredients (recipes in `config.yml`, exact amounts are taken from stacks). The forge disappears and the server is told a powerful weapon was forged (ability not revealed).
 - **Ritual:** right-clicking the forge starts a 15 minute ritual (`ritual.duration-seconds`). The crafter must stay within `ritual.radius` blocks of the forge. A boss bar shows everyone the crafter's name and the forge coordinates (never the ability). If the crafter dies, leaves the area or logs off, the ritual fails and the ingredients drop at the forge; the forge resets. Only one ritual can run at a time. Surviving gives the Mace and removes the forge.
-- A Mace only works while it is **anywhere in the holder's own inventory** (passive and ultimate, from tier 1). Ultimate: **Shift + Right-Click** with the Mace in hand.
+- A Mace only works while it is **anywhere in the holder's own inventory** (passive and ultimate). Ultimate: **Shift + Right-Click** with the Mace in hand.
 - One Mace per player. It cannot go into chests, ender chests, barrels, shulkers, hoppers, item frames, armor stands or bundles.
 - Dropping it (or dying, even with keepInventory) leaves an **invulnerable item with a live 60s countdown**. Nobody picks it up -> it is deleted and the server is told it decayed. A killer can pick it up.
 - **Texture pack:** lives in `resourcepack/` in this repo. The GitHub Action builds it together with the jar and publishes both in the release `latest` (jar + `MaceSMP-pack.zip`), so the pack always matches the plugin. The plugin sends it on join (`resource-pack.*` in `config.yml`), gives each mace the item model `macesmp:<ability>`, and reports load failures to the player and console. `/macesmp pack` resends it.
@@ -43,4 +43,4 @@ Install **LungeCooldown 3.2** next to MaceSMP (MaceSMP soft-depends on it and fi
 - Sovereign: Slowness after the freeze ends (`sovereign.post-freeze-*`).
 - Shieldbreaker: shields are only broken the vanilla way (axes). Shields you break stay on cooldown longer, and your own recovers faster.
 - Mace Upgrade item is invulnerable (explosions, fire, lava, cactus) and rescued from the void.
-- Soulbound Mace cannot be enchanted; it gets Wind Burst I automatically at tier +4 and above.
+- Maces cannot be enchanted; Wind Burst and Density are applied by the plugin according to `mace:` in the config.
