@@ -149,6 +149,11 @@ public class ForgeManager implements Listener {
         for (String k : f.original.keySet()) blockIndex.remove(f.world.getUID() + ":" + k);
     }
 
+    /** True when this block belongs to a Mace forge (so hand forges cannot overlap it). */
+    public boolean isForgeBlock(Block b) {
+        return forgeAt(b) != null;
+    }
+
     public boolean hasForge(AbilityType t) {
         return forges.containsKey(t);
     }
@@ -193,12 +198,22 @@ public class ForgeManager implements Listener {
         int cz = base.getBlockZ();
         int cy = p.getLocation().getBlockY() - 1;
 
+        Material[][][] l = layout();
+        for (int dy = 0; dy < 3; dy++) {
+            for (int dx = 0; dx < 3; dx++) {
+                for (int dz = 0; dz < 3; dz++) {
+                    if (l[dy][dx][dz] != null
+                            && plugin.handForges().isForgeBlock(w.getBlockAt(cx + dx - 1, cy + dy, cz + dz - 1))) {
+                        return "Too close to a hand forge. Move a few blocks away.";
+                    }
+                }
+            }
+        }
         Forge f = new Forge();
         f.world = w;
         f.x = cx;
         f.y = cy;
         f.z = cz;
-        Material[][][] l = layout();
         for (int dy = 0; dy < 3; dy++) {
             for (int dx = 0; dx < 3; dx++) {
                 for (int dz = 0; dz < 3; dz++) {

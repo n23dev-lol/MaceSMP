@@ -104,19 +104,35 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args.length < 2) {
-            plugin.msg(sender, "Usage: /macesmp forge <ability>  |  /macesmp forge remove <ability>");
+            plugin.msg(sender, "Usage: /macesmp forge <ability|hand>  |  /macesmp forge remove <ability|hand [all]>");
             return;
         }
         if (args[1].equalsIgnoreCase("remove")) {
+            if (args.length >= 3 && args[2].equalsIgnoreCase("hand")) {
+                if (args.length >= 4 && args[3].equalsIgnoreCase("all")) {
+                    plugin.msg(sender, "Removed " + plugin.handForges().removeAll(p) + " hand forge(s). Their items were returned to you.");
+                } else {
+                    plugin.msg(sender, plugin.handForges().removeNearest(p, 12.0)
+                            ? "Removed the nearest hand forge. Its item was returned to you."
+                            : "&cNo hand forge within 12 blocks. Stand next to it, or use: /macesmp forge remove hand all");
+                }
+                return;
+            }
             AbilityType t = args.length >= 3 ? AbilityType.parse(args[2]) : null;
-            if (t == null) { plugin.msg(sender, "&cUsage: /macesmp forge remove <ability>"); return; }
+            if (t == null) { plugin.msg(sender, "&cUsage: /macesmp forge remove <ability|hand [all]>"); return; }
             plugin.msg(sender, plugin.forges().removeForge(t, true)
                     ? "Removed the " + t.display() + " forge." : "&cThere is no " + t.display() + " forge.");
             return;
         }
+        if (args[1].equalsIgnoreCase("hand")) {
+            String herr = plugin.handForges().spawn(p);
+            plugin.msg(sender, herr != null ? "&c" + herr
+                    : "Placed a hand forge in front of you. The item in your hand is now stored in it.");
+            return;
+        }
         AbilityType type = AbilityType.parse(args[1]);
         if (type == null) {
-            plugin.msg(sender, "&cUnknown ability. Use: " + abilityNames());
+            plugin.msg(sender, "&cUnknown ability. Use: " + abilityNames() + ", hand");
             return;
         }
         String err = plugin.forges().spawn(p, type);
@@ -147,6 +163,7 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
         s.sendMessage(Txt.c("&e/cooldown &7- show your cooldowns"));
         if (s.hasPermission("macesmp.admin")) {
             s.sendMessage(Txt.c("&c/macesmp forge <ability> &7- place a single-use forge (or: forge remove <ability>)"));
+            s.sendMessage(Txt.c("&c/macesmp forge hand &7- store the item in your hand (e.g. a shulker box) in a single-use forge (forge remove hand [all])"));
             s.sendMessage(Txt.c("&c/macesmp holders &7- GUI of all 12 maces, holders and last online"));
             s.sendMessage(Txt.c("&c/macesmp status &7- same overview in chat"));
             s.sendMessage(Txt.c("&c/macesmp give <player> <ability> &7- issue a mace that does not exist yet"));
@@ -170,8 +187,12 @@ public class MaceCommand implements CommandExecutor, TabCompleter {
             for (Player p : Bukkit.getOnlinePlayers()) options.add(p.getName());
         } else if (args.length == 2 && sub.equals("forge")) {
             options.add("remove");
+            options.add("hand");
             for (AbilityType t : AbilityType.values()) options.add(t.name().toLowerCase(Locale.ROOT));
+        } else if (args.length == 4 && sub.equals("forge") && args[1].equalsIgnoreCase("remove") && args[2].equalsIgnoreCase("hand")) {
+            options.add("all");
         } else if (args.length == 3 && sub.equals("forge") && args[1].equalsIgnoreCase("remove")) {
+            options.add("hand");
             for (AbilityType t : AbilityType.values()) options.add(t.name().toLowerCase(Locale.ROOT));
         } else if (args.length == 3 && sub.equals("give")) {
             for (AbilityType t : AbilityType.values()) options.add(t.name().toLowerCase(Locale.ROOT));

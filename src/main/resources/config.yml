@@ -175,6 +175,15 @@ ritual:
 # Single-use forges: /macesmp forge <ability>. Material: amount, taken from the player's inventory.
 # Vanilla materials only. Edit freely, then /macesmp reload (holograms update too).
 forge:
+  # Hand forges: /macesmp forge hand stores the item in your main hand (for example a shulker box full of
+  # gear) in a single-use forge. Everyone shares this recipe and ritual time. Place as many as you like.
+  hand:
+    ritual-seconds: 300   # how long the crafter must hold out (seconds)
+    radius: 20.0          # the crafter must stay this close to the forge
+    recipe:
+      DIAMOND_BLOCK: 8
+      NETHERITE_INGOT: 4
+      GOLDEN_APPLE: 16
   recipes:
     spear:
       NETHERITE_SPEAR: 2

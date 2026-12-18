@@ -28,6 +28,7 @@ public class MaceSMPPlugin extends JavaPlugin {
     private MaceItems items;
     private MaceRegistry registry;
     private com.macesmp.plugin.forge.ForgeManager forges;
+    private com.macesmp.plugin.forge.HandForgeManager handForges;
     private AbilityManager abilities;
     private SpearListener spearListener;
     private NamespacedKey tankMarkKey;
@@ -47,6 +48,8 @@ public class MaceSMPPlugin extends JavaPlugin {
         abilities = new AbilityManager(this);
         forges = new com.macesmp.plugin.forge.ForgeManager(this);
         forges.load();
+        handForges = new com.macesmp.plugin.forge.HandForgeManager(this);
+        handForges.load();
 
         spearListener = new SpearListener(this);
         Bukkit.getPluginManager().registerEvents(new CoreListener(this), this);
@@ -56,6 +59,7 @@ public class MaceSMPPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new ItemListener(this), this);
         Bukkit.getPluginManager().registerEvents(new com.macesmp.plugin.listener.RulesListener(this), this);
         Bukkit.getPluginManager().registerEvents(forges, this);
+        Bukkit.getPluginManager().registerEvents(handForges, this);
         new InvseeHook(this).register();
         Bukkit.getPluginManager().registerEvents(new com.macesmp.plugin.listener.PackListener(this), this);
         Bukkit.getScheduler().runTaskTimer(this, registry::tick, 20L, 10L);
@@ -86,8 +90,10 @@ public class MaceSMPPlugin extends JavaPlugin {
         if (autosaveTask != null) autosaveTask.cancel();
         if (abilities != null) abilities.shutdown();
         if (forges != null) forges.shutdown();
+        if (handForges != null) handForges.shutdown();
         if (registry != null) registry.save();
         if (forges != null) forges.save();
+        if (handForges != null) handForges.save();
         if (data != null) data.saveBlocking();
     }
 
@@ -101,6 +107,7 @@ public class MaceSMPPlugin extends JavaPlugin {
     public void reload() {
         reloadConfig();
         if (forges != null) forges.refreshHolograms();
+        if (handForges != null) handForges.refreshHolograms();
     }
 
     // ---------------- accessors ----------------
@@ -109,6 +116,7 @@ public class MaceSMPPlugin extends JavaPlugin {
     public MaceItems items() { return items; }
     public MaceRegistry maces() { return registry; }
     public com.macesmp.plugin.forge.ForgeManager forges() { return forges; }
+    public com.macesmp.plugin.forge.HandForgeManager handForges() { return handForges; }
     public AbilityManager abilities() { return abilities; }
     public SpearListener spear() { return spearListener; }
     public NamespacedKey tankMarkKey() { return tankMarkKey; }
