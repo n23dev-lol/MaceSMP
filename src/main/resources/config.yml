@@ -143,6 +143,7 @@ abilities:
     ult-initial-marks: 1            # Curse Marks placed on every trapped player
     dome-particles-per-pass: 80     # red dome particle budget per 4 ticks (lower = lighter)
     ult-shield-break-ticks: 100
+    ult-block-wind-charges: true    # wind charges cannot be thrown in or into an enemy Cursed Domain
 
 # ---------------- Texture pack ----------------
 # The pack lives in this repo (resourcepack/) and is built with the jar into the GitHub release "latest".

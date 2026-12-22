@@ -14,7 +14,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -238,6 +241,28 @@ public class SovereignAbility extends MaceAbility implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onConsume(PlayerItemConsumeEvent e) {
         if (e.getItem().getType() == Material.CHORUS_FRUIT && isFrozen(e.getPlayer())) e.setCancelled(true);
+    }
+
+    /** Time Stop: a frozen player cannot place anything (no cobweb bubbles, water, boats, crystals, ...). */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent e) {
+        if (isFrozen(e.getPlayer())) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Txt.c("&bTime is stopped - you cannot place anything"));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBucket(PlayerBucketEmptyEvent e) {
+        if (isFrozen(e.getPlayer())) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Txt.c("&bTime is stopped - you cannot place anything"));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityPlace(EntityPlaceEvent e) {
+        if (e.getPlayer() != null && isFrozen(e.getPlayer())) e.setCancelled(true);
     }
 
     @EventHandler

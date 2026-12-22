@@ -19,6 +19,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffect;
@@ -336,6 +338,48 @@ public class CursedDomainAbility extends MaceAbility implements Listener {
         if (dmg instanceof Projectile pr && pr.getShooter() instanceof Entity sh) dmg = sh;
         if (dmg instanceof Player p && trappedBy.containsKey(p.getUniqueId())) {
             e.setCancelled(true);
+        }
+    }
+
+    // ---------------- no wind charges inside the dome ----------------
+
+    private boolean isWindCharge(Entity e) {
+        return e.getType().name().contains("WIND_CHARGE");
+    }
+
+    /** An active domain around {@code at} whose owner is not {@code shooter} and does not trust them. */
+    private Domain hostileDomainAt(Player shooter, Location at) {
+        for (Domain d : domains.values()) {
+            if (d.center.getWorld() == null || !d.center.getWorld().equals(at.getWorld())) continue;
+            if (d.owner.equals(shooter.getUniqueId())) continue;
+            if (!trappedBy.containsKey(shooter.getUniqueId()) && plugin.isTrusted(d.owner, shooter)) continue;
+            if (d.center.distanceSquared(at) <= d.radius * d.radius) return d;
+        }
+        return null;
+    }
+
+    /** Wind charges cannot be thrown from inside an enemy Cursed Domain (and trapped players can never throw them). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onWindLaunch(ProjectileLaunchEvent e) {
+        if (!cfgB("ult-block-wind-charges", true) || !isWindCharge(e.getEntity())) return;
+        if (!(e.getEntity().getShooter() instanceof Player shooter)) return;
+        if (trappedBy.containsKey(shooter.getUniqueId()) || hostileDomainAt(shooter, shooter.getLocation()) != null) {
+            e.setCancelled(true);
+            shooter.sendActionBar(Txt.c("&5The Cursed Domain stops your wind charges"));
+            FxHelper.burst(shooter.getLocation().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 10, 0.3, 0.02);
+        }
+    }
+
+    /** Charges thrown from outside that land inside the dome are removed before they burst. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onWindHit(ProjectileHitEvent e) {
+        if (!cfgB("ult-block-wind-charges", true) || !isWindCharge(e.getEntity())) return;
+        Projectile proj = e.getEntity();
+        if (!(proj.getShooter() instanceof Player shooter)) return;
+        if (hostileDomainAt(shooter, proj.getLocation()) != null) {
+            e.setCancelled(true);
+            proj.remove();
+            FxHelper.burst(proj.getLocation(), Particle.SOUL_FIRE_FLAME, 10, 0.2, 0.02);
         }
     }
 

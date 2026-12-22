@@ -17,6 +17,7 @@ Build: `mvn clean package` -> `target/MaceSMP-1.2.0.jar` (also built by `.github
 - Global Netherite cap (only Tank wears netherite), global spear lunge limiter (1 lunge / 30s, Spear ability 3 / 30s), `/trust`, `/untrust`, `/cooldown`.
 - **InvSee++ support**: Maces an admin adds to or removes from a player through `/invsee` (online or offline) update `/macesmp status` and `/macesmp holders` immediately. Admins need `macesmp.admin` to move a Mace in or out.
 - **Hand forges**: `/macesmp forge hand` stores the item in your main hand (e.g. a shulker box of gear) in a single-use forge. Recipe, ritual time and radius are under `forge.hand` in `config.yml`. Same ritual rules as the Mace forges, but they run separately. `/macesmp forge remove hand [all]` returns the item to you.
+- **Cursed Domain** blocks wind charges in and into the dome. **Sovereign**'s Time Stop stops frozen players from placing anything (blocks, cobwebs, buckets, boats).
 - **Rollback safe (InventoryRollbackPlus etc.)**: every Mace has a unique id checked against `maces.yml`. Restored duplicates, decayed or already claimed Maces are removed from inventories, cursors and ender chests (on join and every 0.5s). A restore that deletes a holder's Mace releases it after a short grace period so no phantom owner remains.
 - Crash-safe `players.yml`, `maces.yml` and `forges.yml` (atomic writes).
 
